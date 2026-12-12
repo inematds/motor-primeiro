@@ -1,0 +1,10 @@
+const M = require('./motor.js'), assert = require('assert'), fs = require('fs'), path = require('path');
+const roda = s => { const m = M.criar(M.exemplo(5000, 7), s); for (let i = 0; i < 300; i++) M.passo(m, 1 / 60); return m; };
+assert.equal(M.digital(roda(7)), M.digital(roda(7))); console.log('ok  mesma semente, mesmo resultado');
+assert.notEqual(M.digital(roda(7)), M.digital(roda(8))); console.log('ok  semente diferente, resultado diferente');
+const m = roda(7); assert.equal(M.contar(m).reduce((a, b) => a + b), 5000); assert(m.pos.every(Number.isFinite)); console.log('ok  nenhuma peça some nem quebra');
+const r = M.lerCSV('pedido;status\n1;Feito\n2;ATRASADO\n3;sumiu\n'); assert.deepEqual(r, { itens: [0, 2], recusadas: [4] }); console.log('ok  status desconhecido é avisado, não escondido');
+assert.throws(() => M.lerCSV('a,b\n1,2'), /status/); console.log('ok  planilha sem a coluna status é recusada');
+const e = M.lerCSV(fs.readFileSync(path.join(__dirname, 'exemplo.csv'), 'utf8')); assert.equal(e.itens.length, 12); console.log('ok  planilha de exemplo lida');
+const src = fs.readFileSync(path.join(__dirname, 'motor.js'), 'utf8'); assert(!/document|canvas|getContext|webgl/i.test(src)); console.log('ok  o motor não conhece a tela');
+const g = M.criar(M.exemplo(100000, 7), 7); for (let i = 0; i < 420; i++) M.passo(g, 1 / 60); /* 7 s: todas já saíram */ const t = process.hrtime.bigint(); for (let i = 0; i < 100; i++) M.passo(g, 1 / 60); console.log('info 100 mil peças:', (Number(process.hrtime.bigint() - t) / 1e8).toFixed(2), 'ms por passo do motor');
