@@ -6,16 +6,22 @@
     return () => { a = (a + 0x6D2B79F5) >>> 0; let t = Math.imul(a ^ (a >>> 15), 1 | a);
       t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
   }
+  function campos(linha, sep) { // respeita aspas: "Silva, Ana" e "1.200,50" são um campo só
+    const r = ['']; let aspas = false;
+    for (const c of linha) { if (c === '"') aspas = !aspas; else if (c === sep && !aspas) r.push(''); else r[r.length - 1] += c; }
+    return r;
+  }
   function lerCSV(texto) {
-    const linhas = texto.replace(/^﻿/, '').split(/\r?\n/).filter(l => l.trim());
-    if (linhas.length < 2) throw new Error('A planilha precisa de cabeçalho e pelo menos uma linha.');
+    const linhas = texto.replace(/^﻿/, '').split(/\r?\n/);
+    if (linhas.filter(l => l.trim()).length < 2) throw new Error('A planilha precisa de cabeçalho e pelo menos uma linha.');
     const sep = linhas[0].includes(';') ? ';' : ',';
-    const cab = linhas[0].split(sep).map(c => c.trim().toLowerCase());
+    const cab = campos(linhas[0], sep).map(c => c.trim().toLowerCase());
     const col = cab.indexOf('status');
     if (col < 0) throw new Error('Falta a coluna "status".');
     const itens = [], recusadas = [];
     linhas.slice(1).forEach((l, i) => {
-      const g = GRUPOS.indexOf((l.split(sep)[col] || '').trim().toLowerCase());
+      if (!l.trim()) return; // linha vazia não conta, mas a numeração continua certa
+      const g = GRUPOS.indexOf((campos(l, sep)[col] || '').trim().toLowerCase());
       if (g < 0) recusadas.push(i + 2); else itens.push(g);
     });
     return { itens, recusadas };

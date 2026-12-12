@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<!-- Guia (EN) do kit Motor primeiro. Fatos do jogo: relato do Wes Roth. Números do kit: medidos em 12/12/2026. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Engine first: AI changes the screen, not the math</title>
+<meta name="description" content="Free kit by INEMA. Ask for the rules and the math first, with a test. Then AI builds the visuals without touching them. 2D and 3D test dashboard and three ready-made prompts.">
+<meta property="og:title" content="Engine first: AI changes the screen, not the math">
+<meta property="og:description" content="Free kit by INEMA. Ask for the rules and the math first, with a test. Then AI builds the visuals without touching them. 2D and 3D test dashboard and three ready-made prompts.">
+<meta property="og:image" content="https://inematds.github.io/motor-primeiro/guia/assets/banner-en.jpg">
+<link rel="alternate" hreflang="pt-BR" href="https://inematds.github.io/motor-primeiro/guia/">
+<link rel="alternate" hreflang="en" href="https://inematds.github.io/motor-primeiro/guia/en/">
+<link rel="alternate" hreflang="es" href="https://inematds.github.io/motor-primeiro/guia/es/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0c0c10; --bg2:#14141b; --card:#16161e; --line:#272730; --dash:#4b4b5a;
+    --txt:#e9e9ee; --mut:#9a9aa6;
+    --fill:#FACC15; --tinta:#1a1206; --amb-t:#FACC15; --amb:#FACC15;
+    --link:#FACC15; --foco:#FACC15; --dica:#16161e; --dica-b:#FACC15;
+    --sky:#38bdf8; --pro:#cbd5e1; --azul:#3B9EFF;
+    --bad:#F0918A; --badbg:#2a1214; --ok:#7CE0C6;
+    color-scheme:dark;
+  }
+  body.light{
+    --bg:#f6f7f9; --bg2:#eceef2; --card:#ffffff; --line:#e1e3ea; --dash:#b4b7c4;
+    --txt:#1a1a22; --mut:#5b5b68;
+    --amb-t:#1a1a22; --amb:#a16207; --link:#854d0e; --foco:#1a1a22;
+    --dica:#FEF9C3; --dica-b:#EAB308;
+    --sky:#0369a1; --pro:#b45309; --azul:#0b63c4;
+    --bad:#A83426; --badbg:#fdecea; --ok:#0E6B55;
+    color-scheme:light;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  @media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+  body{margin:0;background:var(--bg);color:var(--txt);font:400 17px/1.6 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  h1,h2,h3{font-family:Sora,system-ui,sans-serif;margin:0;line-height:1.12;letter-spacing:-.02em}
+  p{margin:0}
+  a{color:var(--link);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+  body.light a{text-decoration-color:#FACC15;text-decoration-thickness:3px}
+  :focus-visible{outline:2px solid var(--foco);outline-offset:3px;border-radius:4px}
+  svg{flex:none}
+  code,.mono{font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+  .col{max-width:760px}
+  .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+  /* barra do topo */
+  .topo{border-bottom:1px solid var(--line)}
+  .topo .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;min-height:48px}
+  .topo a{text-decoration:none;font:600 .875rem Sora,sans-serif}
+  .marca{display:inline-flex;align-items:center;gap:7px}
+  .marca .logo{color:var(--amb-t)}
+  .marca .inema{color:var(--sky)} .marca .pro{color:var(--pro)} .marca .sep{color:var(--mut);opacity:.6}
+  .menu{display:flex;gap:4px 18px;flex-wrap:wrap}
+  .menu a{color:var(--mut)} .menu a:hover{color:var(--txt)}
+  .lang{display:inline-flex;gap:2px}
+  .lang a{color:var(--mut);padding:.35em .55em;border-radius:6px}
+  .lang a.on{color:var(--txt);background:var(--bg2)}
+
+  /* TOPO */
+  .hero .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);grid-template-areas:"top f2" "bot f1";column-gap:44px;row-gap:26px;align-items:start;padding-top:40px;padding-bottom:56px}
+  .h-top{grid-area:top}.h-bot{grid-area:bot;align-self:start}
+  .marcao{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 14px;margin-bottom:16px}
+  .marcao .nm{font:800 clamp(2rem,4.4vw,2.9rem)/1 Sora,sans-serif;letter-spacing:-.01em;text-transform:uppercase;color:var(--azul)}
+  .marcao .esp{font:800 clamp(.95rem,1.7vw,1.15rem)/1.25 Sora,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:var(--amb-t)}
+  body.light .marcao .esp{background:linear-gradient(transparent 55%,#FACC15 55%);padding:0 .2em}
+  .manchete{display:block;font-size:clamp(1.7rem,3.6vw,2.5rem);font-weight:800;line-height:1.08;letter-spacing:-.03em}
+  .manchete .l{display:block;text-wrap:balance}
+  .manchete em{font-style:normal;color:var(--amb-t)}
+  body.light .manchete em{background:linear-gradient(transparent 62%,#FACC15 62%)}
+  .lead{font-size:clamp(1.05rem,1.45vw,1.18rem);line-height:1.55;margin-top:18px;max-width:34em}
+  .cta{display:flex;flex-wrap:wrap;gap:12px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:.55em;min-height:50px;padding:.7em 1.3em;border-radius:10px;border:1px solid var(--fill);background:var(--fill);color:var(--tinta);font:800 1rem Sora,sans-serif;text-decoration:none;cursor:pointer}
+  body.light a.btn{text-decoration:none}
+  .btn svg{width:18px;height:18px}
+  .btn.ghost{background:transparent;color:var(--txt);border-color:var(--line);font-weight:600}
+  .btn:hover{filter:brightness(1.07)} .btn.ghost:hover{border-color:var(--mut);filter:none}
+  .fatos{list-style:none;margin:20px 0 0;padding:0;display:grid;gap:8px;font-size:.97rem}
+  .fatos li{display:flex;gap:10px;align-items:flex-start}
+  .fatos svg{width:18px;height:18px;margin-top:.22em}
+  .hero .f1,.hero .f2{margin:0;border-radius:16px;overflow:hidden;border:1px solid var(--line);box-shadow:0 20px 60px rgba(0,0,0,.35);align-self:start}
+  .hero .f2{grid-area:f2}.hero .f1{grid-area:f1}
+  .hero .f1 img,.hero .f2 img{display:block;width:100%;height:auto}
+  .hero .f1 img{aspect-ratio:16/9;object-fit:cover}
+
+  /* seções */
+  section{padding:68px 0;border-top:1px solid var(--line)}
+  h2{font-size:clamp(1.6rem,3.5vw,2.3rem);font-weight:800;text-wrap:balance}
+  .sub{color:var(--mut);margin-top:12px;max-width:40em}
+  .kicker{font:800 clamp(1.35rem,2.6vw,1.75rem)/1.1 Sora,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--amb-t);margin-bottom:14px;padding-bottom:12px;border-bottom:3px solid var(--fill);display:inline-block}
+  .frase{font-size:clamp(1.1rem,1.6vw,1.25rem);line-height:1.6}
+  .tres-j{margin:16px 0;padding-left:1.2em;display:grid;gap:8px;font-size:1.05rem}
+  .tres-j b{color:var(--amb-t)}
+  .mut{color:var(--mut);font-size:.97rem}
+  .analogia{margin-top:22px;background:var(--dica);border:1px solid var(--line);border-left:4px solid var(--dica-b);border-radius:10px;padding:14px 18px;max-width:52em}
+  .analogia b{font-family:Sora,sans-serif;font-weight:600}
+  .largo{margin:28px 0 0;border-radius:16px;overflow:hidden;border:1px solid var(--line)}
+  .largo img{display:block;width:100%;height:auto}
+  .largo.topo-sec{margin:0}
+  .risco{border:0;border-top:1px solid var(--line);margin:44px 0 40px}
+
+  /* públicos */
+  .publicos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:28px}
+  .pub{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+  .quem-img{width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;display:block}
+  .pub h3{font-size:1.15rem;font-weight:800;margin:16px 18px 8px}
+  .pub p{margin:0 18px;color:var(--mut);font-size:.97rem}
+  .pub .usa{margin:auto 18px 18px;padding-top:12px;color:var(--txt);font-size:.9rem}
+  .pub .usa b{color:var(--amb-t)}
+
+  /* passos */
+  .passos{margin-top:34px;display:grid;gap:16px;max-width:860px}
+  .passo{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px}
+  .passo header{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+  .n{flex:none;width:46px;height:46px;border-radius:12px;background:var(--fill);color:var(--tinta);font:800 1.4rem/46px Sora,sans-serif;text-align:center}
+  .passo h3{font-size:clamp(1.2rem,2.2vw,1.45rem);font-weight:800}
+  .quem{display:grid;grid-template-columns:120px minmax(0,1fr);gap:14px;align-items:start;padding:11px 0;border-top:1px solid var(--line)}
+  .tag{display:inline-block;justify-self:start;margin-top:.15em;font:600 .75rem/1 Sora,sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:.5em .65em;border-radius:6px;border:1px solid var(--dash);color:var(--txt);white-space:nowrap}
+  .tag.prog{background:var(--fill);border-color:var(--fill);color:var(--tinta)}
+  .tag.ia{background:var(--txt);border-color:var(--txt);color:var(--bg)}
+  .porque{border-top:1px solid var(--line);padding-top:12px;color:var(--mut);font-size:.97rem}
+  .porque span{font:600 .75rem Sora,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--txt);margin-right:.6em}
+
+  /* as 3 respostas: faixa com animação à esquerda */
+  .jeitos-l{display:grid;gap:40px;margin-top:32px}
+  .jeito-l{display:grid;grid-template-columns:400px minmax(0,1fr);gap:32px;align-items:start;padding-bottom:40px;border-bottom:1px solid var(--line)}
+  .jl-txt{display:flex;flex-direction:column;gap:12px}
+  .jl-txt .num{font:600 .8rem Sora,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
+  .jl-txt h3{font-size:1.5rem;font-weight:800}
+  .jl-txt .bom{font-weight:600}
+  .jl-txt .analogia{margin-top:4px}
+  .chips{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+  .chips li{font:600 .78rem Inter,sans-serif;padding:.35em .6em;border-radius:6px;border:1px solid var(--dash)}
+  .scan{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:12px 14px 16px}
+  .scan .ctl{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;font:600 .78rem Sora,sans-serif;color:var(--mut)}
+  .scan .ctl button{background:transparent;border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:.25em .7em;font:600 .78rem Sora,sans-serif;cursor:pointer}
+  .scan canvas{display:block;width:100%;aspect-ratio:372/300}
+  .tabela-wrap{overflow-x:auto;margin-top:48px;border:1px solid var(--line);border-radius:14px}
+  .tabela{border-collapse:collapse;width:100%;min-width:620px;font-size:.95rem}
+  .tabela th,.tabela td{padding:12px 14px;border-top:1px solid var(--line);text-align:left;vertical-align:top}
+  .tabela thead th{border-top:none;font:800 .95rem Sora,sans-serif;background:var(--bg2)}
+  .tabela tbody th{font-weight:600;white-space:nowrap}
+
+  /* questões */
+  .questao{margin-top:36px;padding-top:28px;border-top:1px dashed var(--line)}
+  .questao:first-of-type{border-top:none;padding-top:0}
+  .q-tit{display:flex;align-items:center;gap:14px;font-size:clamp(1.3rem,2.6vw,1.7rem);font-weight:800}
+  .q-tit span{flex:none;width:42px;height:42px;border-radius:12px;background:var(--fill);color:var(--tinta);display:grid;place-items:center;font-size:1.2rem}
+  .duas{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:24px}
+  .bloco{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px;min-width:0}
+  .bloco h3{font-size:1.15rem;font-weight:800;margin-bottom:8px}
+  .bloco p + p{margin-top:12px}
+  .medido{border-left:3px solid var(--fill);padding-left:12px;font-weight:500}
+  .lista{list-style:none;margin:0;padding:0}
+  .lista li{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--line)}
+  .lista li:first-child{border-top:none}
+  .lista svg{width:18px;height:18px;margin-top:.28em;color:var(--mut)}
+  .lista.sim svg{color:var(--txt)}
+  .lista strong{font-weight:600;display:block}
+  .lista span{color:var(--mut);font-size:.97rem}
+
+  /* começar */
+  .tres{list-style:none;counter-reset:c;margin:28px 0 0;padding:0;display:grid;gap:12px}
+  .tres li{counter-increment:c;display:grid;grid-template-columns:34px minmax(0,1fr);gap:14px;align-items:start}
+  .tres li::before{content:counter(c);width:34px;height:34px;border-radius:10px;border:1px solid var(--dash);font:800 1rem/32px Sora,sans-serif;text-align:center}
+  .tres p{padding-top:.2em}
+  .pedido{margin-top:26px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card)}
+  .pedido-barra{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;padding:12px 14px 12px 18px;border-bottom:1px solid var(--line)}
+  .pedido-barra p{font-size:.95rem;color:var(--mut)}
+  .pedido-barra .btn{min-height:44px;padding:.5em 1.05em}
+  .pedido pre{margin:0;padding:18px;font:400 .9rem/1.65 ui-monospace,"SF Mono",Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--txt)}
+  .cartoes3{display:grid;grid-template-columns:1fr;gap:12px;margin-top:22px}
+  .cartoes3 h3{font-size:1.05rem;margin-bottom:6px}
+
+  /* vídeos */
+  .video16{margin-top:26px;position:relative;aspect-ratio:16/9;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#000;max-width:860px}
+  .video16 iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+  .videos{display:grid;grid-template-columns:repeat(2,minmax(0,260px));gap:16px;margin-top:26px}
+  .short{margin:0}
+  .short a{position:relative;display:block;aspect-ratio:9/16;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:var(--bg2)}
+  .short img{width:100%;height:100%;object-fit:cover;display:block}
+  .short .play{position:absolute;inset:0;margin:auto;width:64px;height:64px;border-radius:50%;background:var(--fill);color:var(--tinta);display:grid;place-items:center;font-size:1.4rem}
+  .short figcaption{margin-top:10px;font:600 .95rem Sora,sans-serif}
+
+  /* medido */
+  .numeros{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:26px}
+  .numero{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:8px}
+  .numero b{font:800 2.1rem/1 Sora,sans-serif;color:var(--amb-t)}
+  .numero span{color:var(--mut);font-size:.93rem}
+
+  /* perguntas */
+  .faq{margin-top:26px;border-top:1px solid var(--line)}
+  .faq details{border-bottom:1px solid var(--line)}
+  .faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:17px 2px;font:600 1.05rem/1.35 Sora,sans-serif}
+  .faq summary::-webkit-details-marker{display:none}
+  .faq summary::after{content:"+";flex:none;font:400 1.5rem/1 Inter,sans-serif;color:var(--mut)}
+  .faq details[open] summary::after{content:"\2212"}
+  .faq details p{padding:0 2px 18px;color:var(--mut);max-width:42em}
+
+  .fecho{text-align:center}
+  .fecho h2{max-width:20em;margin:0 auto}
+  .fecho p{margin:16px auto 0;max-width:30em;font-size:1.1rem}
+  .fecho .cta{justify-content:center;margin-top:22px}
+  .tresv{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 20px;margin-top:20px;font-size:.95rem}
+
+  footer{border-top:1px solid var(--line);padding:30px 0 44px;color:var(--mut);font-size:.9rem}
+  footer .wrap{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;justify-content:space-between}
+  footer nav{display:flex;flex-wrap:wrap;gap:6px 18px}
+  footer a{color:var(--mut)}
+  footer a.inema{color:var(--sky)}
+  .tema{background:transparent;border:1px solid var(--line);color:var(--mut);border-radius:10px;min-height:40px;padding:.4em .9em;font:600 .875rem Sora,sans-serif;cursor:pointer}
+
+  @media (max-width:900px){
+    .hero .wrap{grid-template-columns:1fr;grid-template-areas:"top" "bot" "f2" "f1";gap:28px;padding-top:34px;padding-bottom:48px}
+    .publicos{grid-template-columns:1fr}
+    .jeito-l{grid-template-columns:1fr}
+    .duas{grid-template-columns:1fr}
+    .numeros{grid-template-columns:1fr 1fr}
+    .menu{display:none}
+    section{padding:52px 0}
+  }
+  @media (max-width:480px){
+    .wrap{padding:0 16px}
+    .manchete{font-size:clamp(1.6rem,6.4vw,2.2rem)}
+    .cta .btn{flex:1 1 auto}
+    .passo,.bloco{padding:18px}
+    .quem{grid-template-columns:1fr;gap:7px}
+    .n{width:40px;height:40px;line-height:40px;font-size:1.2rem}
+    .videos{grid-template-columns:1fr 1fr;gap:12px}
+    .numeros{grid-template-columns:1fr}
+    .pedido-barra .btn{width:100%}
+  }
+  @media (max-width:640px){
+    .tabela-wrap{position:relative;background:linear-gradient(to left,rgba(250,204,21,.18),transparent 28px) right/28px 100% no-repeat}
+    .tabela-wrap::before{content:"\2194";position:sticky;left:0;display:block;text-align:right;padding:6px 10px 0;color:var(--amb-t);font:700 1rem Sora,sans-serif}
+  }
+
+  .exemplo{display:inline-block;font:700 .75rem Sora,sans-serif;letter-spacing:.08em;text-transform:uppercase;background:var(--fill);color:var(--tinta);border-radius:999px;padding:.25em .7em}
+  .numero b{font-size:1.7rem}
+  .fatos svg{color:var(--ok)}
+  section .numeros + .analogia{max-width:none}
+  @media (max-width:1180px) and (min-width:901px){.menu a:nth-child(n+4){display:none}}
+</style>
+</head>
+<body>
+
+<div class="topo"><div class="wrap">
+  <span class="marca">
+    <a class="logo" href="#top">⚙️ Engine first</a>
+    <span class="sep" aria-hidden="true">|</span>
+    <a class="inema" href="https://inema.club" target="_blank" rel="noopener">INEMA.CLUB</a>
+    <span class="sep" aria-hidden="true">-</span>
+    <a class="pro" href="https://inema.pro" target="_blank" rel="noopener">PRO</a>
+  </span>
+  <nav class="menu" aria-label="Sections">
+    <a href="#base">Where it comes from</a><a href="#pedidos">3 prompts</a><a href="#importantes">Questions</a><a href="#comecar">In practice</a><a href="#prova">What we measured</a>
+  </nav>
+  <span class="lang" aria-label="Language">
+    <a href="../">PT</a>
+    <a class="on" href="./" aria-current="true">EN</a>
+    <a href="../es/">ES</a>
+  </span>
+</div></div>
+
+<!-- ========== TOP ========== -->
+<header class="hero" id="top"><div class="wrap">
+  <div class="h-top">
+    <h1>
+      <span class="marcao"><span class="nm">Engine first</span> <span class="esp">AI changes the screen, not the math</span></span><span class="vh">: </span>
+      <span class="manchete"><span class="l">Your dashboard looks great.</span> <span class="l">AI changes only the screen.</span> <span class="l"><em>The math stays the same.</em></span></span>
+    </h1>
+    <p class="lead">When you ask AI for everything at once, you get a screen that looks great. It’s hard to tell if the numbers behind it are right. With Engine first, you ask for the rules and the math first, with a test that checks each one. Then AI creates the visuals and must leave the rules and the math unchanged. Try it now with your order spreadsheet.</p>
+  </div>
+  <figure class="f2"><img src="../assets/banner-en.jpg" alt="Engine first. AI changes only the screen." width="1400" height="788"></figure>
+  <div class="h-bot">
+    <div class="cta">
+      <a class="btn" href="#comecar">Copy the prompt and get started
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12l7 7 7-7"/></svg></a>
+      <a class="btn ghost" href="../../kit/">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>Open the test dashboard</a>
+    </div>
+    <ul class="fatos">
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Free. The test dashboard opens in your browser with no installation.</span></li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Your spreadsheet stays in your browser. The browser reads it locally without sending it anywhere.</span></li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>100,000 orders on screen, with smooth motion on our computer.</span></li>
+    </ul>
+  </div>
+  <figure class="f1"><img src="../assets/hero.jpg" alt="A simple 2D space map on the left. On the right, the same fleet flies out of a blue portal in 3D." width="1100" height="619"></figure>
+</div></header>
+
+<main>
+
+<!-- ========== EM UMA FRASE ========== -->
+<section id="resumo"><div class="wrap"><div class="col">
+  <p class="kicker">In one sentence</p>
+  <p class="frase"><strong>You want a dashboard that looks great for your orders or tasks, without worrying that AI will break the math.</strong> The engine stores the rules and does the math. The visuals are what you see on the screen. This free kit keeps them separate and gives you three things.</p>
+  <ul class="tres-j">
+    <li><b>a test dashboard</b> that shows the same orders on a 2D map and in 3D. You can switch views with one click.</li>
+    <li><b>three ready-to-use prompts</b> that tell you what to write to the AI and in what order to build your own dashboard.</li>
+    <li><b>a test</b> that checks the rules again every time the AI changes something.</li>
+  </ul>
+  <p class="mut">You only need a browser to view the dashboard. To build your own, use Claude Code or Codex. These AI tools create programs on your computer.</p>
+  <p class="analogia"><b>Think of a restaurant</b> with a kitchen and a dining room. You can paint the dining room and change the tables as often as you like. The recipe stays the same because nobody went into the kitchen.</p>
+</div></div></section>
+
+<!-- ========== WHO IT'S FOR ========== -->
+<section id="quem"><div class="wrap">
+  <p class="kicker">Who it's for</p>
+  <h2>It's for you if…</h2>
+  <div class="publicos">
+    <article class="pub"><img class="quem-img" src="../assets/quem-loja.jpg" alt="Shop owner at the counter looking at a tablet with three groups of colored dots" loading="lazy" width="760" height="507">
+      <h3>You track orders in a spreadsheet</h3>
+      <p>feito (done), andando (in progress), atrasado (late). The spreadsheet works, but nobody likes looking at it. You want to see everything at a glance without putting the numbers at risk.</p>
+      <p class="usa">Use <b>the test dashboard</b></p></article>
+    <article class="pub"><img class="quem-img" src="../assets/quem-equipe.jpg" alt="Team coordinator in front of a large screen with three colored spheres" loading="lazy" width="760" height="507">
+      <h3>You manage tasks or a queue</h3>
+      <p>Support tickets, deliveries, customer requests. You want to show progress on a screen your team will want to check.</p>
+      <p class="usa">Use <b>prompts 1 and 2</b></p></article>
+    <article class="pub"><img class="quem-img" src="../assets/quem-criador.jpg" alt="Man looking at a laptop, surprised by a 3D sphere on the screen" loading="lazy" width="760" height="507">
+      <h3>You build things with AI</h3>
+      <p>A system, a game, a simulator. It already works, but it still looks bad. Every change to the screen breaks something else.</p>
+      <p class="usa">Use <b>all three prompts</b></p></article>
+  </div>
+</div></section>
+
+<!-- ========== WHERE THE IDEA COMES FROM ========== -->
+<section id="base"><div class="wrap">
+  <p class="kicker">Where the idea comes from</p>
+  <h2>The idea came from Wes Roth's space game</h2>
+  <p class="sub">Wes Roth makes videos about AI. In one video, he asked GPT-6.3 Astra, an AI model from OpenAI, to redo the visuals of a space mining game. The game rules were already in place. Here's what he says happened:</p>
+  <div class="numeros">
+    <div class="numero"><b>In the morning</b><span>the game was a 2D map with small icons and lines of text.</span></div>
+    <div class="numero"><b>30 min</b><span>was roughly how long it took for the game to appear in 3D, with a planet and a battle.</span></div>
+    <div class="numero"><b>10 to 15 min</b><span>was how long it took to make a scene where a portal opens and a ship carrying drones flies out.</span></div>
+    <div class="numero"><b>100,000</b><span>drones appeared on the screen in his browser.</span></div>
+  </div>
+  <p class="analogia"><b>What Wes points out:</b> He started with an existing engine and some artwork. The 100,000 drones aren't controlled one by one. He calls the result a prototype.</p>
+  <p class="sub">Watch the original test in <a href="https://www.youtube.com/watch?v=KuKJjWeTKxw" target="_blank" rel="noopener">Wes Roth's YouTube video</a> (in English). We do not use his code or images. INEMA wrote the kit to try the same steps in the same order with orders from a store.</p>
+</div></section>
+
+<!-- ========== HOW IT WORKS ========== -->
+<section id="passos"><div class="wrap">
+  <figure class="largo topo-sec"><img src="../assets/banner-grade-en.jpg" alt="Engine first: ready-to-use rules, a test that shows they work, a 2D map, 3D visuals, your spreadsheet, and three prompts" loading="lazy" width="1400" height="788"></figure>
+  <hr class="risco">
+  <p class="kicker">How it works</p>
+  <h2>The test dashboard in 3 steps</h2>
+  <p class="sub">Open the test dashboard to see how the engine and visuals work separately before you build your own.</p>
+  <div class="passos">
+    <article class="passo">
+      <header><span class="n">1</span><h3>The engine reads the orders and does the math</h3></header>
+      <div class="quem"><span class="tag">You</span><p>Open the test dashboard. It starts with 10,000 made-up orders. You can also click "Abrir minha planilha" (Open my spreadsheet).</p></div>
+      <div class="quem"><span class="tag prog">The program</span><p>It counts the orders marked feito (done), andando (in progress), and atrasado (late). If a row has an unknown status, the program tells you it skipped that row and shows its row number.</p></div>
+      <p class="porque"><span>Why</span>The engine finishes the math before the program draws anything.</p>
+    </article>
+    <article class="passo">
+      <header><span class="n">2</span><h3>The visuals use the engine's numbers to draw the screen</h3></header>
+      <div class="quem"><span class="tag prog">The program</span><p>Each order appears as a dot around the sphere for its status. Green means feito (done), yellow means andando (in progress), and red means atrasado (late).</p></div>
+      <p class="porque"><span>Why</span>The visuals only read the results. They leave all the math to the engine.</p>
+    </article>
+    <article class="passo">
+      <header><span class="n">3</span><h3>You switch the visuals and check the numbers</h3></header>
+      <div class="quem"><span class="tag">You</span><p>Click "Mapa 2D" (2D map), then "Visual 3D" (3D visuals). Check the totals at the bottom. They stay the same.</p></div>
+      <p class="porque"><span>Why</span>If switching the visuals changed the totals, the visuals would be affecting the math.</p>
+    </article>
+  </div>
+  <div class="cta" style="margin-top:26px"><a class="btn" href="../../kit/">Open the test dashboard</a></div>
+</div></section>
+
+<!-- ========== THE 3 PROMPTS ========== -->
+<section id="pedidos"><div class="wrap">
+  <p class="kicker">The 3 prompts</p>
+  <h2>Use these prompts in order to build your own</h2>
+  <p class="sub">Use one prompt at a time. Wait for each step to finish before moving on. Under <a href="#comecar">In practice</a>, you’ll find one prompt that takes you through all three steps.</p>
+  <div class="jeitos-l">
+
+    <article class="jeito-l">
+      <div class="scan" data-cena="motor">
+        <div class="ctl"><span class="exemplo" style="margin-left:0">example</span><button type="button" data-btn>Pause</button></div>
+        <canvas role="img" aria-label="Animation showing twelve orders coming in one by one. Each counts as feito (done), andando (in progress), or atrasado (late). A row with an unknown status is set aside and flagged."></canvas>
+      </div>
+      <div class="jl-txt">
+        <p class="num">Prompt 1</p>
+        <h3>Build the engine first</h3>
+        <p class="bom">Get the math right before you build the screen.</p>
+        <p>Tell the AI your rules. List the allowed statuses. Make sure every order is accounted for and the same input always gives the same result. The AI builds only the engine and a test that checks each rule.</p>
+        <p class="analogia"><b>In everyday life</b>, it’s like tasting a spoonful before you think about how to serve it.</p>
+        <ul class="chips"><li>no screen yet</li><li>one test per rule</li><li>stop when the test passes</li></ul>
+      </div>
+    </article>
+
+    <article class="jeito-l">
+      <div class="scan" data-cena="visual">
+        <div class="ctl"><span class="exemplo" style="margin-left:0">example</span><button type="button" data-btn>Pause</button></div>
+        <canvas role="img" aria-label="Animation showing the same points moving from a 2D map to a 3D view. The totals below stay the same."></canvas>
+      </div>
+      <div class="jl-txt">
+        <p class="num">Prompt 2</p>
+        <h3>Change only the visuals</h3>
+        <p class="bom">Make the screen look good and keep the numbers the same.</p>
+        <p>The prompt makes it clear that the engine is ready and must stay as it is. The AI creates a 3D view and a simple map from the same data. It compares the engine before and after the change.</p>
+        <p class="analogia"><b>In everyday life</b>, it’s like giving a painter the key to the main room and keeping the kitchen key.</p>
+        <ul class="chips"><li>the visuals only read the data</li><li>two views, one engine</li><li>run the test again</li></ul>
+      </div>
+    </article>
+
+    <article class="jeito-l">
+      <div class="scan" data-cena="melhoria">
+        <div class="ctl"><span class="exemplo" style="margin-left:0">example</span><button type="button" data-btn>Pause</button></div>
+        <canvas role="img" aria-label="Animation showing several rounds of improvements. A round that makes things worse is undone. Work stops after three rounds with no improvement."></canvas>
+      </div>
+      <div class="jl-txt">
+        <p class="num">Prompt 3</p>
+        <h3>Set a time limit for improvements</h3>
+        <p class="bom">Let the AI work on its own for a while and tell it when to stop.</p>
+        <p>In each round, the AI looks at the screen, finds the biggest problem, and fixes it. Then it compares the screen before and after. If the change makes things worse, the AI undoes it. The engine test must pass in every round. The AI keeps a log of everything for you to read later.</p>
+        <p class="analogia"><b>In everyday life</b>, it’s like a painter who puts on a coat, steps back, takes a look, and decides whether to add another. The painter has a set time to leave.</p>
+        <ul class="chips"><li>you set the time limit</li><li>stops after 3 rounds with no improvement</li><li>publishes nothing</li></ul>
+      </div>
+    </article>
+  </div>
+
+  <div class="tabela-wrap">
+  <table class="tabela">
+    <thead><tr><th></th><th>1. Engine</th><th>2. Visuals</th><th>3. Improvements</th></tr></thead>
+    <tbody>
+      <tr><th>What the AI creates</th><td>the rules, the math, and the test</td><td>the screen in 2D and 3D</td><td>a better screen each round</td></tr>
+      <tr><th>What the AI leaves alone</th><td>it builds no screen</td><td>the engine</td><td>the engine</td></tr>
+      <tr><th>When it’s ready</th><td>the test passes for every rule</td><td>the numbers stay the same when you switch screens</td><td>time runs out or the screen stops getting better</td></tr>
+      <tr><th>Do you need this step?</th><td>yes, this is where you start</td><td>yes</td><td>only if you want to polish the screen</td></tr>
+    </tbody>
+  </table>
+  </div>
+</div></section>
+
+<!-- ========== IMPORTANT QUESTIONS ========== -->
+<section id="importantes"><div class="wrap">
+  <p class="kicker">Important questions</p>
+  <h2>Two questions before you trust the result</h2>
+
+  <div class="questao">
+  <h3 class="q-tit"><span>1</span>How do I know the AI left the math alone?</h3>
+  <p class="sub">You can check for yourself. The prompt requires the AI to show two kinds of proof.</p>
+  <div class="duas">
+    <div class="bloco">
+      <h3>The rules test</h3>
+      <p>A small program checks each rule and writes "ok" next to it. It runs again after every change to the screen.</p>
+      <p class="medido">Our kit runs 7 checks. One looks for words about the screen in the engine. The test fails if it finds any.</p>
+    </div>
+    <div class="bloco">
+      <h3>The engine's fingerprint</h3>
+      <p>The test above checks the math. This check looks at the points. The program uses the position of every point to produce a short code. If even one point moves, the code changes too.</p>
+      <p class="medido">In our test, we switched from 3D to 2D and back. The code stayed the same.</p>
+    </div>
+  </div>
+  </div>
+
+  <div class="questao">
+  <h3 class="q-tit"><span>2</span>What if I have nothing ready yet?</h3>
+  <p class="sub">Start with prompt 1. Wes Roth could create the visuals for his game quickly because the rules were already in place.</p>
+  <div class="duas">
+    <div class="bloco">
+      <h3>What you can already use</h3>
+      <ul class="lista sim">
+        <li><div><strong>A spreadsheet that tracks status</strong><span>It already shows which statuses you use.</span></div></li>
+        <li><div><strong>The rules you tell your team</strong><span>"If it's been more than three days, it's late" is a rule for the engine.</span></div></li>
+      </ul>
+    </div>
+    <div class="bloco">
+      <h3>What only you can decide</h3>
+      <ul class="lista">
+        <li><div><strong>What counts as correct</strong><span>The AI writes the test, but you set the rule.</span></div></li>
+        <li><div><strong>Whether 3D helps</strong><span>The spreadsheet is still better for finding a specific order.</span></div></li>
+      </ul>
+    </div>
+  </div>
+  </div>
+</div></section>
+
+<!-- ========== BEFORE YOU START ========== -->
+<section id="precisa"><div class="wrap">
+  <p class="kicker">Before you start</p>
+  <h2>What you need and the limits of the kit</h2>
+  <div class="duas">
+    <div class="bloco">
+      <h3>What you need</h3>
+      <ul class="lista sim">
+        <li><div><strong>For the test dashboard, an up-to-date browser.</strong><span>If your device cannot display 3D, the 2D map still works. Tested in Chromium on Linux on December 12, 2026.</span></div></li>
+        <li><div><strong>To use your spreadsheet, a column named "status".</strong><span>Use feito (done), andando (in progress), or atrasado (late). In Excel or Google Sheets, save the spreadsheet as CSV, a simple spreadsheet format. The limit is 100,000 rows.</span></div></li>
+        <li><div><strong>To build your own, Claude Code or Codex.</strong><span>The kit is free. The AI tool may require a paid plan. Check each tool’s page for pricing.</span></div></li>
+      </ul>
+    </div>
+    <div class="bloco">
+      <h3>Limits of the kit</h3>
+      <ul class="lista">
+        <li><div><strong>It does not manage orders.</strong><span>The kit counts orders by status. It does not edit or save orders or show which customer each dot represents.</span></div></li>
+        <li><div><strong>Speed varies by device.</strong><span>The screen moved smoothly with 100,000 orders on our computer. On a phone, start with 1,000 rows.</span></div></li>
+        <li><div><strong>Results vary by AI tool.</strong><span>The prompts set the steps and the rules to follow. The visuals may vary.</span></div></li>
+      <li><div><strong>The test dashboard is in Portuguese.</strong><span>It only accepts the three status words above. The dashboard you build can use any language.</span></div></li>
+      </ul>
+    </div>
+  </div>
+</div></section>
+
+<!-- ========== IN PRACTICE ========== -->
+<section id="comecar"><div class="wrap"><div class="col">
+  <p class="kicker">In practice</p>
+  <h2>To build your own, paste this prompt into the AI</h2>
+  <ol class="tres">
+    <li><p>Install <a href="https://claude.com/product/claude-code" target="_blank" rel="noopener">Claude Code</a> or <a href="https://developers.openai.com/codex" target="_blank" rel="noopener">Codex</a> on your computer. Each page shows you how. Then create an empty folder and open it in the tool you installed.</p></li>
+    <li><p>Paste the prompt. It guides the AI through all three prompts. The AI reads the kit, asks about your rules, and waits for your approval at each step.</p></li>
+    <li><p>Check the engine test. Once you've checked it, tell the AI to build the visuals.</p></li>
+  </ol>
+  <div class="pedido">
+    <div class="pedido-barra">
+      <p>This text is for the AI. Just copy it. You don't need to understand it.</p>
+      <button class="btn" id="copiar" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span id="copiarTxt">Copy the prompt</span></button>
+    </div>
+<pre id="pedidoTxt">Read the repository at https://github.com/inematds/motor-primeiro (the README, PLAYBOOK.md, and kit/PEDIDOS.md). Explain the Engine first method in simple words. It means building the engine first and adding the visuals later. Wait for my approval before creating anything.
+
+Then ask me one question at a time. What do I want to track (orders, tasks, or a queue)? What are the possible statuses? Which rules must always be followed?
+
+Once I approve, follow the prompts in kit/PEDIDOS.md in order, using my answers:
+1) Build the engine and add a test for each rule. The engine should read my spreadsheet using the status column and tell me which rows it couldn't understand. Leave the screen for the next step. Run the test, show me the output, and wait for my approval.
+2) Build the 2D and 3D visuals with the totals and a button to open my spreadsheet. Keep the engine as it is. Show that switching between visuals gives the same numbers, then run the test again.
+3) Only if I ask, improve the visuals for as long as I specify. Stop when they stop improving.
+
+The kit files are in Portuguese. Talk to me in English, and create the screen, the messages and the status words in English.
+
+Do not publish anything or send my data to any service.</pre>
+  </div>
+  <span class="vh" id="aviso" role="status" aria-live="polite"></span>
+  <div class="cartoes3">
+    <div class="bloco"><h3>Just want to try it without installing anything?</h3><p class="mut"><a href="../../kit/">Open the test dashboard</a> and switch between the 2D map and the 3D visuals. You can download a sample spreadsheet there.</p></div>
+    <div class="bloco"><h3>Where can I download it?</h3><p class="mut">There is no installer. A few files are all you need, and they open in your browser. You can find them in the <a href="https://github.com/inematds/motor-primeiro" target="_blank" rel="noopener">github.com/inematds/motor-primeiro</a> repository. All three prompts are available in full in <a href="https://github.com/inematds/motor-primeiro/blob/main/kit/PEDIDOS.md" target="_blank" rel="noopener">Three prompts</a> (in Portuguese; your AI can read them).</p></div>
+    <div class="bloco"><h3>Is it technical?</h3><p class="mut">The commands and tests are in the <a href="https://github.com/inematds/motor-primeiro/blob/main/README.en.md#technical-setup" target="_blank" rel="noopener">README</a>. To build it from an empty folder, follow <a href="https://github.com/inematds/motor-primeiro/blob/main/PLAYBOOK.en.md" target="_blank" rel="noopener">Build from scratch (playbook)</a>.</p></div>
+  </div>
+</div></div></section>
+
+<!-- ========== VIDEO ========== -->
+<!-- VIDEO: tirar o "hidden" e pôr o link "Vídeo" no menu quando o embed entrar -->
+<section id="video" hidden><div class="wrap">
+  <p class="kicker">Video</p>
+  <h2>Would you rather watch?</h2>
+  <!-- VIDEO: entra o explicavideo do projeto quando publicado -->
+</div></section>
+
+<!-- ========== MEDIDO ========== -->
+<section id="prova"><div class="wrap">
+  <p class="kicker">Measured</p>
+  <h2>What we measured in our kit</h2>
+  <div class="numeros">
+    <div class="numero"><b>100,000</b><span>points on the screen in 3D at 60 frames per second. That’s the frame rate of a smooth video.</span></div>
+    <div class="numero"><b>3 thousandths</b><span>of a second for the engine to update all 100,000 points once (3.2 thousandths). That keeps the screen from freezing.</span></div>
+    <div class="numero"><b>7 out of 7</b><span>checks passed, from checking the count to testing a spreadsheet with no status column.</span></div>
+    <div class="numero"><b>0 changes</b><span>to the engine after switching from 3D to 2D and back. Its digital fingerprint stayed the same.</span></div>
+  </div>
+  <p class="sub" style="font-size:.93rem">We measured this on 12 December 2026 in Chromium on our computer with an NVIDIA GB10 chip. Results may vary on your computer. The tests are in the <a href="https://github.com/inematds/motor-primeiro/tree/main/kit" target="_blank" rel="noopener">kit repository</a>.</p>
+</div></section>
+
+<!-- ========== PERGUNTAS ========== -->
+<section id="perguntas"><div class="wrap"><div class="col">
+  <p class="kicker">Questions</p>
+  <h2>Questions before you start</h2>
+  <div class="faq">
+    <details><summary>Do I need to code?</summary><p>You can view the dashboard without coding. To make your own, AI writes the code. You tell it the rules and check if the test passed.</p></details>
+    <details><summary>Do I need to use GPT-6.3 Astra?</summary><p>No. Wes Roth used it in his test. The prompts are written in plain language. You paste them into Claude Code or Codex.</p></details>
+    <details><summary>Is my spreadsheet uploaded to the internet?</summary><p>The test dashboard reads it directly in your browser. If you use AI to build your own dashboard, that AI tool's privacy policy applies. If you're unsure, test with made-up data.</p></details>
+    <details><summary>Why did the dashboard reject rows in my spreadsheet?</summary><p>Those rows have a status other than feito (done), andando (in progress), or atrasado (late). The warning shows each row number.</p></details>
+    <details><summary>Can I use this for more than orders?</summary><p>Yes. The Engine first method works for anything with rules and a screen, such as a queue, a game, or a price simulator. The test dashboard was built for the three statuses.</p></details>
+  </div>
+</div></div></section>
+
+<!-- ========== CLOSING ========== -->
+<section class="fecho"><div class="wrap">
+  <h2>Which of your projects works but still looks bad?</h2>
+  <p>The Engine first kit and all three prompts are free online at <a href="https://inema.club" target="_blank" rel="noopener">inema.club</a>.</p>
+  <div class="cta"><a class="btn" href="#comecar">Copy the prompt and get started</a></div>
+  <p class="tresv"><a href="../../kit/">Test dashboard</a><a href="https://github.com/inematds/motor-primeiro/blob/main/PLAYBOOK.en.md" target="_blank" rel="noopener">Build from scratch (playbook)</a><a href="https://github.com/inematds/motor-primeiro" target="_blank" rel="noopener">The kit on GitHub</a></p>
+</div></section>
+
+</main>
+
+<footer><div class="wrap">
+  <nav aria-label="Footer">
+    <span>Engine first · a kit from INEMA</span>
+    <a class="inema" href="https://inema.club" target="_blank" rel="noopener">INEMA.CLUB</a>
+    <a href="https://github.com/inematds/motor-primeiro" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+  <button class="tema" id="tema" type="button">Light theme</button>
+</div></footer>
+
+<script>
+var T={temaClaro:'Light theme',temaEscuro:'Dark theme',copiado:'Copied',avisoCopiado:'Prompt copied.',selecione:'Select the text and copy it',pausar:'Pause',repetir:'Replay',st:['Done','In progress','Late'],linha:'row',errado:'missing ?',fora:'Row 14 was left out of the count',fora2:'unknown status: you get a warning',nenhum:'No row went missing',soma:function(n,a){return n+' counted + '+a+' flagged = '+(n+a)+' rows';},v2:'2D map',v3:'3D view',iguais:'The screen changes. The numbers stay the same.',rod:'Score of the visuals in each round',melhor:'Better: keep it',pior:'Worse: undo and go back',igual:'No improvement',parou:'3 rounds with no improvement: stop',mot:'engine test: ✓ passed'};
+(function(){
+  var K='motor-primeiro-theme', b=document.body, t=document.getElementById('tema');
+  function rot(){ t.textContent = b.classList.contains('light') ? T.temaEscuro : T.temaClaro; }
+  try{ if(localStorage.getItem(K)==='light') b.classList.add('light'); }catch(e){}
+  rot();
+  t.addEventListener('click',function(){
+    var l=b.classList.toggle('light'); rot();
+    try{ localStorage.setItem(K, l?'light':'dark'); }catch(e){}
+  });
+
+  var bt=document.getElementById('copiar'), lb=document.getElementById('copiarTxt'),
+      tx=document.getElementById('pedidoTxt'), av=document.getElementById('aviso'), orig=lb.textContent, timer;
+  function ok(){ lb.textContent=T.copiado; av.textContent=T.avisoCopiado; clearTimeout(timer);
+    timer=setTimeout(function(){ lb.textContent=orig; av.textContent=''; },2500); }
+  function falhou(){ lb.textContent=T.selecione; var r=document.createRange(); r.selectNodeContents(tx);
+    var s=window.getSelection(); s.removeAllRanges(); s.addRange(r); }
+  function direto(){
+    var a=document.createElement('textarea'); a.value=tx.textContent; a.setAttribute('readonly','');
+    a.style.position='fixed'; a.style.opacity='0'; document.body.appendChild(a); a.select();
+    var feito=false; try{ feito=document.execCommand('copy'); }catch(e){}
+    document.body.removeChild(a); return feito;
+  }
+  bt.addEventListener('click',function(){
+    if(direto()){ ok(); return; }
+    var resolvido=false;
+    function fim(f){ return function(){ if(!resolvido){ resolvido=true; f(); } }; }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      try{ navigator.clipboard.writeText(tx.textContent).then(fim(ok), fim(falhou)); }catch(e){ fim(falhou)(); }
+      setTimeout(fim(falhou),1500);
+    }else{ falhou(); }
+  });
+})();
+</script>
+<script>
+/* Três animações próprias, um único loop rAF, pausado fora da tela; movimento reduzido = estado final parado. */
+(function(){
+  var reduz=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var W=372,H=300;
+  function cor(n){ return getComputedStyle(document.body).getPropertyValue(n).trim(); }
+  function cores(){ var l=document.body.classList.contains('light');
+    return {txt:cor('--txt'),mut:cor('--mut'),card:cor('--card'),line:cor('--line'),g:l?['#0E6B55','#a16207','#A83426']:['#73d9bf','#FACC15','#ff6b5e']}; }
+  function txt(c,s,x,y,f,k,a){ c.font=f; c.fillStyle=k; c.textAlign=a||'left'; c.fillText(s,x,y); }
+  function cx(c,x,y,w,h,k,b){ c.beginPath(); c.roundRect(x,y,w,h,9); c.fillStyle=k; c.fill(); c.strokeStyle=b; c.lineWidth=1.2; c.stroke(); }
+  function suave(x){ x=Math.max(0,Math.min(1,x)); return x*x*(3-2*x); }
+  var SO='Sora,system-ui,sans-serif';
+
+  /* 1. Motor: as 12 linhas da planilha de exemplo + 1 com status errado */
+  var LIN=[0,0,1,2,0,1,0,2,0,0,1,0,-1];
+  function motor(c,t,k){
+    var P=560, n=Math.min(LIN.length,Math.floor(t/P)), cont=[0,0,0], i;
+    for(i=0;i<n;i++) if(LIN[i]>=0) cont[LIN[i]]++;
+    for(i=0;i<3;i++){ var x=i*126; cx(c,x+1,150,118,72,k.card,k.g[i]); txt(c,T.st[i],x+60,172,'600 13px '+SO,k.txt,'center'); txt(c,String(cont[i]),x+60,208,'800 28px '+SO,k.g[i],'center'); }
+    if(n<LIN.length){ var f=(t%P)/P, g=LIN[n], ax=186, bx=g<0?186:g*126+60, e=suave((f-.35)/.65);
+      var px=ax+(bx-ax)*e, py=40+(g<0?60:92)*e; c.globalAlpha=1-Math.max(0,(f-.85)/.15)*(g<0?0:1);
+      cx(c,px-66,py-17,132,34,k.card,g<0?k.mut:k.g[g]); txt(c,T.linha+' '+(n+2)+' · '+(g<0?T.errado:T.st[g]),px,py+4,'600 12px '+SO,k.txt,'center'); c.globalAlpha=1; }
+    else { cx(c,20,26,332,60,k.card,k.mut); txt(c,T.fora,186,52,'600 13px '+SO,k.txt,'center'); txt(c,T.fora2,186,72,'500 12px '+SO,k.mut,'center'); }
+    var ok=n>=LIN.length;
+    txt(c,(ok?'✓ ':'… ')+T.nenhum,4,256,'600 13px '+SO,ok?k.g[0]:k.mut);
+    txt(c,T.soma(cont[0]+cont[1]+cont[2],ok?1:0),4,280,'500 12.5px '+SO,k.mut);
+  }
+
+  /* 2. Visual: os mesmos 300 pontos vistos de cima (2D) e de lado (3D) */
+  var PT=[],s=7,Q=[182,83,35]; function r(){ s=(s*16807)%2147483647; return s/2147483647; }
+  Q.forEach(function(q,g){ for(var i=0;i<q;i++) PT.push([g,r()*6.283,26+26*Math.sqrt(r()),(r()-.5)*22]); });
+  function visual(c,t,k){
+    var f=t%9000, m=f<3200?0:f<4400?suave((f-3200)/1200):f<7800?1:1-suave((f-7800)/1200), inc=m*1.05, CX=[-118,0,118];
+    function pr(x,y,z){ var y2=z*Math.cos(inc)-y*Math.sin(inc), d=z*Math.sin(inc)+y*Math.cos(inc), q=1+d/420*m; return [186+x*q,112+y2*q,d,q]; }
+    function bola(g){ if(m<.05) return; var o=pr(CX[g],0,0); c.globalAlpha=m; var gr=c.createRadialGradient(o[0]-6,o[1]-7,2,o[0],o[1],17); gr.addColorStop(0,'#fff'); gr.addColorStop(.35,k.g[g]); gr.addColorStop(1,'#14141b'); c.fillStyle=gr; c.beginPath(); c.arc(o[0],o[1],17,0,7); c.fill(); c.globalAlpha=1; }
+    function pts(frente){ PT.forEach(function(p){ var a=p[1]+t*.00035*(p[0]===2?2:1), o=pr(CX[p[0]]+Math.cos(a)*p[2],p[3]*m,Math.sin(a)*p[2]); if((o[2]>0)!==frente) return; c.fillStyle=k.g[p[0]]; c.globalAlpha=m?.55+.45*(o[2]>0?1:.4):1; var z=2.4*o[3]; c.fillRect(o[0]-z/2,o[1]-z/2,z,z); }); c.globalAlpha=1; }
+    pts(false); [0,1,2].forEach(bola); pts(true);
+    txt(c,m<.5?T.v2:T.v3,186,20,'800 15px '+SO,k.txt,'center');
+    for(var i=0;i<3;i++){ cx(c,i*126+1,208,118,56,k.card,k.line); txt(c,T.st[i],i*126+60,227,'600 12.5px '+SO,k.txt,'center'); txt(c,String(Q[i]),i*126+60,253,'800 21px '+SO,k.g[i],'center'); }
+    txt(c,T.iguais,186,288,'600 12.5px '+SO,k.mut,'center');
+  }
+
+  /* 3. Melhoria: 8 rodadas; a 4ª piora e volta; depois 3 sem melhora = para */
+  var R=[[3,1],[5,1],[7,1],[5,0],[8,1],[8,0],[7,0],[8,0]];
+  function melhoria(c,t,k){
+    var P=900, n=Math.floor(t/P), i;
+    c.strokeStyle=k.line; c.beginPath(); c.moveTo(0,196.5); c.lineTo(W,196.5); c.stroke();
+    for(i=0;i<R.length&&i<=n;i++){ var e=suave((t-i*P)/500), h=R[i][0]*17*e, x=i*46+4, bom=R[i][1], pi=R[i][0]<(i?R[i-1][0]:0)||(i===6);
+      c.globalAlpha=bom?1:.45; cx(c,x,196-h,36,h,bom?k.g[0]:pi?k.g[2]:k.mut,'transparent'); c.globalAlpha=1;
+      txt(c,String(i+1),x+18,214,'600 12.5px '+SO,k.txt,'center');
+      if(e>=1) txt(c,bom?'↑':pi?'↩':'=',x+18,196-h-8,'800 15px '+SO,k.txt,'center'); }
+    txt(c,T.rod,4,18,'600 13px '+SO,k.mut);
+    var u=Math.min(n,R.length-1), fim=n>=R.length, ms=fim?T.parou:R[u][1]?T.melhor:(u===3||u===6)?T.pior:T.igual;
+    cx(c,1,232,W-2,56,k.card,fim?k.g[1]:k.line); txt(c,ms,186,256,'700 13.5px '+SO,k.txt,'center'); txt(c,T.mot,186,276,'500 12px '+SO,k.mut,'center');
+  }
+
+  var F={motor:[motor,560*13+3200],visual:[visual,9000],melhoria:[melhoria,900*8+3400]};
+  var cenas=[].slice.call(document.querySelectorAll('[data-cena]')).map(function(el){
+    var d=F[el.getAttribute('data-cena')], cv=el.querySelector('canvas'), btn=el.querySelector('[data-btn]'), q=Math.min(2,window.devicePixelRatio||1);
+    cv.width=W*q; cv.height=H*q; var c=cv.getContext('2d'); c.scale(q,q);
+    var o={el:el,btn:btn,t:0,vis:false,play:!reduz,total:d[1],f:function(){ c.clearRect(0,0,W,H); d[0](c,Math.min(o.t,d[1]-1),cores()); }};
+    if(reduz){ o.t=el.getAttribute('data-cena')==='visual'?6000:d[1]-1; btn.textContent=T.repetir; }
+    btn.onclick=function(){ if(reduz&&!o.play) o.t=0; o.play=!o.play; btn.textContent=o.play?T.pausar:T.repetir; kick(); };
+    o.f(); return o;
+  });
+  var io='IntersectionObserver' in window?new IntersectionObserver(function(es){es.forEach(function(e){cenas.forEach(function(o){if(o.el===e.target)o.vis=e.isIntersecting;});});kick();},{threshold:.2}):null;
+  cenas.forEach(function(o){ if(io) io.observe(o.el); else o.vis=true; });
+  document.getElementById('tema').addEventListener('click',function(){ cenas.forEach(function(o){o.f();}); });
+  if(document.fonts&&document.fonts.ready) document.fonts.ready.then(function(){ cenas.forEach(function(o){o.f();}); });
+  var rodando=false,ult=0;
+  function kick(){ if(!rodando&&cenas.some(function(o){return o.vis&&o.play;})){ rodando=true; ult=performance.now(); requestAnimationFrame(loop); } }
+  function loop(now){ var dt=Math.min(64,Math.max(0,now-ult)); ult=now; var algum=false;
+    cenas.forEach(function(o){ if(!o.vis||!o.play) return; algum=true; o.t+=dt;
+      if(o.t>=o.total){ if(reduz){ o.t=o.total-1; o.play=false; o.btn.textContent=T.repetir; } else o.t=0; }
+      o.f(); });
+    if(algum) requestAnimationFrame(loop); else rodando=false; }
+  kick();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<!-- Guia (PT) do kit Motor primeiro. Fatos do jogo: relato do Wes Roth. Números do kit: medidos em 12/12/2026. -->
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Motor primeiro: a IA muda a tela, não as contas</title>
+<meta name="description" content="Kit grátis do INEMA. Peça primeiro as regras e as contas, com um teste. Depois a IA cria o visual sem mexer nelas. Painel de teste em 2D e 3D e três pedidos prontos.">
+<meta property="og:title" content="Motor primeiro: a IA muda a tela, não as contas">
+<meta property="og:description" content="Kit grátis do INEMA. Peça primeiro as regras e as contas, com um teste. Depois a IA cria o visual sem mexer nelas. Painel de teste em 2D e 3D e três pedidos prontos.">
+<meta property="og:image" content="https://inematds.github.io/motor-primeiro/guia/assets/banner.jpg">
+<link rel="alternate" hreflang="pt-BR" href="https://inematds.github.io/motor-primeiro/guia/">
+<link rel="alternate" hreflang="en" href="https://inematds.github.io/motor-primeiro/guia/en/">
+<link rel="alternate" hreflang="es" href="https://inematds.github.io/motor-primeiro/guia/es/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0c0c10; --bg2:#14141b; --card:#16161e; --line:#272730; --dash:#4b4b5a;
+    --txt:#e9e9ee; --mut:#9a9aa6;
+    --fill:#FACC15; --tinta:#1a1206; --amb-t:#FACC15; --amb:#FACC15;
+    --link:#FACC15; --foco:#FACC15; --dica:#16161e; --dica-b:#FACC15;
+    --sky:#38bdf8; --pro:#cbd5e1; --azul:#3B9EFF;
+    --bad:#F0918A; --badbg:#2a1214; --ok:#7CE0C6;
+    color-scheme:dark;
+  }
+  body.light{
+    --bg:#f6f7f9; --bg2:#eceef2; --card:#ffffff; --line:#e1e3ea; --dash:#b4b7c4;
+    --txt:#1a1a22; --mut:#5b5b68;
+    --amb-t:#1a1a22; --amb:#a16207; --link:#854d0e; --foco:#1a1a22;
+    --dica:#FEF9C3; --dica-b:#EAB308;
+    --sky:#0369a1; --pro:#b45309; --azul:#0b63c4;
+    --bad:#A83426; --badbg:#fdecea; --ok:#0E6B55;
+    color-scheme:light;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  @media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+  body{margin:0;background:var(--bg);color:var(--txt);font:400 17px/1.6 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  h1,h2,h3{font-family:Sora,system-ui,sans-serif;margin:0;line-height:1.12;letter-spacing:-.02em}
+  p{margin:0}
+  a{color:var(--link);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+  body.light a{text-decoration-color:#FACC15;text-decoration-thickness:3px}
+  :focus-visible{outline:2px solid var(--foco);outline-offset:3px;border-radius:4px}
+  svg{flex:none}
+  code,.mono{font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+  .col{max-width:760px}
+  .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+  /* barra do topo */
+  .topo{border-bottom:1px solid var(--line)}
+  .topo .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;min-height:48px}
+  .topo a{text-decoration:none;font:600 .875rem Sora,sans-serif}
+  .marca{display:inline-flex;align-items:center;gap:7px}
+  .marca .logo{color:var(--amb-t)}
+  .marca .inema{color:var(--sky)} .marca .pro{color:var(--pro)} .marca .sep{color:var(--mut);opacity:.6}
+  .menu{display:flex;gap:4px 18px;flex-wrap:wrap}
+  .menu a{color:var(--mut)} .menu a:hover{color:var(--txt)}
+  .lang{display:inline-flex;gap:2px}
+  .lang a{color:var(--mut);padding:.35em .55em;border-radius:6px}
+  .lang a.on{color:var(--txt);background:var(--bg2)}
+
+  /* TOPO */
+  .hero .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);grid-template-areas:"top f2" "bot f1";column-gap:44px;row-gap:26px;align-items:start;padding-top:40px;padding-bottom:56px}
+  .h-top{grid-area:top}.h-bot{grid-area:bot;align-self:start}
+  .marcao{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 14px;margin-bottom:16px}
+  .marcao .nm{font:800 clamp(2rem,4.4vw,2.9rem)/1 Sora,sans-serif;letter-spacing:-.01em;text-transform:uppercase;color:var(--azul)}
+  .marcao .esp{font:800 clamp(.95rem,1.7vw,1.15rem)/1.25 Sora,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:var(--amb-t)}
+  body.light .marcao .esp{background:linear-gradient(transparent 55%,#FACC15 55%);padding:0 .2em}
+  .manchete{display:block;font-size:clamp(1.7rem,3.6vw,2.5rem);font-weight:800;line-height:1.08;letter-spacing:-.03em}
+  .manchete .l{display:block;text-wrap:balance}
+  .manchete em{font-style:normal;color:var(--amb-t)}
+  body.light .manchete em{background:linear-gradient(transparent 62%,#FACC15 62%)}
+  .lead{font-size:clamp(1.05rem,1.45vw,1.18rem);line-height:1.55;margin-top:18px;max-width:34em}
+  .cta{display:flex;flex-wrap:wrap;gap:12px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:.55em;min-height:50px;padding:.7em 1.3em;border-radius:10px;border:1px solid var(--fill);background:var(--fill);color:var(--tinta);font:800 1rem Sora,sans-serif;text-decoration:none;cursor:pointer}
+  body.light a.btn{text-decoration:none}
+  .btn svg{width:18px;height:18px}
+  .btn.ghost{background:transparent;color:var(--txt);border-color:var(--line);font-weight:600}
+  .btn:hover{filter:brightness(1.07)} .btn.ghost:hover{border-color:var(--mut);filter:none}
+  .fatos{list-style:none;margin:20px 0 0;padding:0;display:grid;gap:8px;font-size:.97rem}
+  .fatos li{display:flex;gap:10px;align-items:flex-start}
+  .fatos svg{width:18px;height:18px;margin-top:.22em}
+  .hero .f1,.hero .f2{margin:0;border-radius:16px;overflow:hidden;border:1px solid var(--line);box-shadow:0 20px 60px rgba(0,0,0,.35);align-self:start}
+  .hero .f2{grid-area:f2}.hero .f1{grid-area:f1}
+  .hero .f1 img,.hero .f2 img{display:block;width:100%;height:auto}
+  .hero .f1 img{aspect-ratio:16/9;object-fit:cover}
+
+  /* seções */
+  section{padding:68px 0;border-top:1px solid var(--line)}
+  h2{font-size:clamp(1.6rem,3.5vw,2.3rem);font-weight:800;text-wrap:balance}
+  .sub{color:var(--mut);margin-top:12px;max-width:40em}
+  .kicker{font:800 clamp(1.35rem,2.6vw,1.75rem)/1.1 Sora,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--amb-t);margin-bottom:14px;padding-bottom:12px;border-bottom:3px solid var(--fill);display:inline-block}
+  .frase{font-size:clamp(1.1rem,1.6vw,1.25rem);line-height:1.6}
+  .tres-j{margin:16px 0;padding-left:1.2em;display:grid;gap:8px;font-size:1.05rem}
+  .tres-j b{color:var(--amb-t)}
+  .mut{color:var(--mut);font-size:.97rem}
+  .analogia{margin-top:22px;background:var(--dica);border:1px solid var(--line);border-left:4px solid var(--dica-b);border-radius:10px;padding:14px 18px;max-width:52em}
+  .analogia b{font-family:Sora,sans-serif;font-weight:600}
+  .largo{margin:28px 0 0;border-radius:16px;overflow:hidden;border:1px solid var(--line)}
+  .largo img{display:block;width:100%;height:auto}
+  .largo.topo-sec{margin:0}
+  .risco{border:0;border-top:1px solid var(--line);margin:44px 0 40px}
+
+  /* públicos */
+  .publicos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:28px}
+  .pub{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+  .quem-img{width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;display:block}
+  .pub h3{font-size:1.15rem;font-weight:800;margin:16px 18px 8px}
+  .pub p{margin:0 18px;color:var(--mut);font-size:.97rem}
+  .pub .usa{margin:auto 18px 18px;padding-top:12px;color:var(--txt);font-size:.9rem}
+  .pub .usa b{color:var(--amb-t)}
+
+  /* passos */
+  .passos{margin-top:34px;display:grid;gap:16px;max-width:860px}
+  .passo{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px}
+  .passo header{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+  .n{flex:none;width:46px;height:46px;border-radius:12px;background:var(--fill);color:var(--tinta);font:800 1.4rem/46px Sora,sans-serif;text-align:center}
+  .passo h3{font-size:clamp(1.2rem,2.2vw,1.45rem);font-weight:800}
+  .quem{display:grid;grid-template-columns:120px minmax(0,1fr);gap:14px;align-items:start;padding:11px 0;border-top:1px solid var(--line)}
+  .tag{display:inline-block;justify-self:start;margin-top:.15em;font:600 .75rem/1 Sora,sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:.5em .65em;border-radius:6px;border:1px solid var(--dash);color:var(--txt);white-space:nowrap}
+  .tag.prog{background:var(--fill);border-color:var(--fill);color:var(--tinta)}
+  .tag.ia{background:var(--txt);border-color:var(--txt);color:var(--bg)}
+  .porque{border-top:1px solid var(--line);padding-top:12px;color:var(--mut);font-size:.97rem}
+  .porque span{font:600 .75rem Sora,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--txt);margin-right:.6em}
+
+  /* as 3 respostas: faixa com animação à esquerda */
+  .jeitos-l{display:grid;gap:40px;margin-top:32px}
+  .jeito-l{display:grid;grid-template-columns:400px minmax(0,1fr);gap:32px;align-items:start;padding-bottom:40px;border-bottom:1px solid var(--line)}
+  .jl-txt{display:flex;flex-direction:column;gap:12px}
+  .jl-txt .num{font:600 .8rem Sora,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
+  .jl-txt h3{font-size:1.5rem;font-weight:800}
+  .jl-txt .bom{font-weight:600}
+  .jl-txt .analogia{margin-top:4px}
+  .chips{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+  .chips li{font:600 .78rem Inter,sans-serif;padding:.35em .6em;border-radius:6px;border:1px solid var(--dash)}
+  .scan{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:12px 14px 16px}
+  .scan .ctl{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;font:600 .78rem Sora,sans-serif;color:var(--mut)}
+  .scan .ctl button{background:transparent;border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:.25em .7em;font:600 .78rem Sora,sans-serif;cursor:pointer}
+  .scan canvas{display:block;width:100%;aspect-ratio:372/300}
+  .tabela-wrap{overflow-x:auto;margin-top:48px;border:1px solid var(--line);border-radius:14px}
+  .tabela{border-collapse:collapse;width:100%;min-width:620px;font-size:.95rem}
+  .tabela th,.tabela td{padding:12px 14px;border-top:1px solid var(--line);text-align:left;vertical-align:top}
+  .tabela thead th{border-top:none;font:800 .95rem Sora,sans-serif;background:var(--bg2)}
+  .tabela tbody th{font-weight:600;white-space:nowrap}
+
+  /* questões */
+  .questao{margin-top:36px;padding-top:28px;border-top:1px dashed var(--line)}
+  .questao:first-of-type{border-top:none;padding-top:0}
+  .q-tit{display:flex;align-items:center;gap:14px;font-size:clamp(1.3rem,2.6vw,1.7rem);font-weight:800}
+  .q-tit span{flex:none;width:42px;height:42px;border-radius:12px;background:var(--fill);color:var(--tinta);display:grid;place-items:center;font-size:1.2rem}
+  .duas{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:24px}
+  .bloco{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px;min-width:0}
+  .bloco h3{font-size:1.15rem;font-weight:800;margin-bottom:8px}
+  .bloco p + p{margin-top:12px}
+  .medido{border-left:3px solid var(--fill);padding-left:12px;font-weight:500}
+  .lista{list-style:none;margin:0;padding:0}
+  .lista li{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--line)}
+  .lista li:first-child{border-top:none}
+  .lista svg{width:18px;height:18px;margin-top:.28em;color:var(--mut)}
+  .lista.sim svg{color:var(--txt)}
+  .lista strong{font-weight:600;display:block}
+  .lista span{color:var(--mut);font-size:.97rem}
+
+  /* começar */
+  .tres{list-style:none;counter-reset:c;margin:28px 0 0;padding:0;display:grid;gap:12px}
+  .tres li{counter-increment:c;display:grid;grid-template-columns:34px minmax(0,1fr);gap:14px;align-items:start}
+  .tres li::before{content:counter(c);width:34px;height:34px;border-radius:10px;border:1px solid var(--dash);font:800 1rem/32px Sora,sans-serif;text-align:center}
+  .tres p{padding-top:.2em}
+  .pedido{margin-top:26px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card)}
+  .pedido-barra{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;padding:12px 14px 12px 18px;border-bottom:1px solid var(--line)}
+  .pedido-barra p{font-size:.95rem;color:var(--mut)}
+  .pedido-barra .btn{min-height:44px;padding:.5em 1.05em}
+  .pedido pre{margin:0;padding:18px;font:400 .9rem/1.65 ui-monospace,"SF Mono",Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--txt)}
+  .cartoes3{display:grid;grid-template-columns:1fr;gap:12px;margin-top:22px}
+  .cartoes3 h3{font-size:1.05rem;margin-bottom:6px}
+
+  /* vídeos */
+  .video16{margin-top:26px;position:relative;aspect-ratio:16/9;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#000;max-width:860px}
+  .video16 iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+  .videos{display:grid;grid-template-columns:repeat(2,minmax(0,260px));gap:16px;margin-top:26px}
+  .short{margin:0}
+  .short a{position:relative;display:block;aspect-ratio:9/16;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:var(--bg2)}
+  .short img{width:100%;height:100%;object-fit:cover;display:block}
+  .short .play{position:absolute;inset:0;margin:auto;width:64px;height:64px;border-radius:50%;background:var(--fill);color:var(--tinta);display:grid;place-items:center;font-size:1.4rem}
+  .short figcaption{margin-top:10px;font:600 .95rem Sora,sans-serif}
+
+  /* medido */
+  .numeros{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:26px}
+  .numero{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:8px}
+  .numero b{font:800 2.1rem/1 Sora,sans-serif;color:var(--amb-t)}
+  .numero span{color:var(--mut);font-size:.93rem}
+
+  /* perguntas */
+  .faq{margin-top:26px;border-top:1px solid var(--line)}
+  .faq details{border-bottom:1px solid var(--line)}
+  .faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:17px 2px;font:600 1.05rem/1.35 Sora,sans-serif}
+  .faq summary::-webkit-details-marker{display:none}
+  .faq summary::after{content:"+";flex:none;font:400 1.5rem/1 Inter,sans-serif;color:var(--mut)}
+  .faq details[open] summary::after{content:"\2212"}
+  .faq details p{padding:0 2px 18px;color:var(--mut);max-width:42em}
+
+  .fecho{text-align:center}
+  .fecho h2{max-width:20em;margin:0 auto}
+  .fecho p{margin:16px auto 0;max-width:30em;font-size:1.1rem}
+  .fecho .cta{justify-content:center;margin-top:22px}
+  .tresv{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 20px;margin-top:20px;font-size:.95rem}
+
+  footer{border-top:1px solid var(--line);padding:30px 0 44px;color:var(--mut);font-size:.9rem}
+  footer .wrap{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;justify-content:space-between}
+  footer nav{display:flex;flex-wrap:wrap;gap:6px 18px}
+  footer a{color:var(--mut)}
+  footer a.inema{color:var(--sky)}
+  .tema{background:transparent;border:1px solid var(--line);color:var(--mut);border-radius:10px;min-height:40px;padding:.4em .9em;font:600 .875rem Sora,sans-serif;cursor:pointer}
+
+  @media (max-width:900px){
+    .hero .wrap{grid-template-columns:1fr;grid-template-areas:"top" "bot" "f2" "f1";gap:28px;padding-top:34px;padding-bottom:48px}
+    .publicos{grid-template-columns:1fr}
+    .jeito-l{grid-template-columns:1fr}
+    .duas{grid-template-columns:1fr}
+    .numeros{grid-template-columns:1fr 1fr}
+    .menu{display:none}
+    section{padding:52px 0}
+  }
+  @media (max-width:480px){
+    .wrap{padding:0 16px}
+    .manchete{font-size:clamp(1.6rem,6.4vw,2.2rem)}
+    .cta .btn{flex:1 1 auto}
+    .passo,.bloco{padding:18px}
+    .quem{grid-template-columns:1fr;gap:7px}
+    .n{width:40px;height:40px;line-height:40px;font-size:1.2rem}
+    .videos{grid-template-columns:1fr 1fr;gap:12px}
+    .numeros{grid-template-columns:1fr}
+    .pedido-barra .btn{width:100%}
+  }
+  @media (max-width:640px){
+    .tabela-wrap{position:relative;background:linear-gradient(to left,rgba(250,204,21,.18),transparent 28px) right/28px 100% no-repeat}
+    .tabela-wrap::before{content:"\2194";position:sticky;left:0;display:block;text-align:right;padding:6px 10px 0;color:var(--amb-t);font:700 1rem Sora,sans-serif}
+  }
+
+  .exemplo{display:inline-block;font:700 .75rem Sora,sans-serif;letter-spacing:.08em;text-transform:uppercase;background:var(--fill);color:var(--tinta);border-radius:999px;padding:.25em .7em}
+  .numero b{font-size:1.7rem}
+  .fatos svg{color:var(--ok)}
+  section .numeros + .analogia{max-width:none}
+  @media (max-width:1180px) and (min-width:901px){.menu a:nth-child(n+4){display:none}}
+</style>
+</head>
+<body>
+
+<div class="topo"><div class="wrap">
+  <span class="marca">
+    <a class="logo" href="#top">⚙️ Motor primeiro</a>
+    <span class="sep" aria-hidden="true">|</span>
+    <a class="inema" href="https://inema.club" target="_blank" rel="noopener">INEMA.CLUB</a>
+    <span class="sep" aria-hidden="true">-</span>
+    <a class="pro" href="https://inema.pro" target="_blank" rel="noopener">PRO</a>
+  </span>
+  <nav class="menu" aria-label="Seções">
+    <a href="#base">De onde vem</a><a href="#pedidos">3 pedidos</a><a href="#importantes">Questões</a><a href="#comecar">Na prática</a><a href="#prova">Medido</a>
+  </nav>
+  <span class="lang" aria-label="Idioma">
+    <a class="on" href="./" aria-current="true">PT</a>
+    <a href="en/">EN</a>
+    <a href="es/">ES</a>
+  </span>
+</div></div>
+
+<!-- ========== TOPO ========== -->
+<header class="hero" id="top"><div class="wrap">
+  <div class="h-top">
+    <h1>
+      <span class="marcao"><span class="nm">Motor primeiro</span> <span class="esp">A IA muda a tela, não as contas</span></span><span class="vh">: </span>
+      <span class="manchete"><span class="l">Seu painel fica bonito.</span> <span class="l">A IA muda só a tela.</span> <span class="l"><em>As contas não mudam.</em></span></span>
+    </h1>
+    <p class="lead">Quem pede tudo de uma vez para a IA recebe uma tela bonita e não sabe se os números por trás estão certos. Com o motor primeiro, você pede antes as regras e as contas, com um teste que prova cada uma. Depois a IA cria o visual, proibida de mexer nessa parte. Teste a ideia agora com a sua planilha de pedidos.</p>
+  </div>
+  <figure class="f2"><img src="assets/banner.jpg" alt="Motor primeiro: a IA muda só a tela" width="1400" height="788"></figure>
+  <div class="h-bot">
+    <div class="cta">
+      <a class="btn" href="#comecar">Copiar o pedido e começar
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12l7 7 7-7"/></svg></a>
+      <a class="btn ghost" href="../kit/">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>Abrir o painel de teste</a>
+    </div>
+    <ul class="fatos">
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Grátis. O painel de teste abre no navegador, sem instalar nada.</span></li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Sua planilha é lida só no seu navegador. Ela não é enviada para lugar nenhum.</span></li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>100 mil pedidos na tela, com movimento liso na nossa máquina.</span></li>
+    </ul>
+  </div>
+  <figure class="f1"><img src="assets/hero.jpg" alt="Ilustração: à esquerda, um mapa espacial simples em 2D; à direita, a mesma frota em 3D saindo de um portal azul" width="1100" height="619"></figure>
+</div></header>
+
+<main>
+
+<!-- ========== EM UMA FRASE ========== -->
+<section id="resumo"><div class="wrap"><div class="col">
+  <p class="kicker">Em uma frase</p>
+  <p class="frase"><strong>Você quer um painel bonito para os seus pedidos ou tarefas, sem medo de a IA estragar as contas.</strong> O motor é a parte que guarda as regras e faz as contas. O visual é só o que aparece na tela. Este kit gratuito separa os dois e traz:</p>
+  <ul class="tres-j">
+    <li><b>um painel de teste</b>: os mesmos pedidos em mapa 2D e em 3D, e você troca com um clique;</li>
+    <li><b>três pedidos prontos</b>: o que escrever para a IA, e em que ordem, para fazer o seu;</li>
+    <li><b>um teste</b>: ele confere as regras de novo toda vez que a IA mexe em alguma coisa.</li>
+  </ul>
+  <p class="mut">Para ver o painel, basta o navegador. Para fazer o seu, você usa o Claude Code ou o Codex, que são IAs que criam programas no seu computador.</p>
+  <p class="analogia"><b>Como no dia a dia:</b> a cozinha e o salão de um restaurante. Você pode pintar o salão e trocar as mesas quantas vezes quiser. A receita continua a mesma, porque ninguém entrou na cozinha.</p>
+</div></div></section>
+
+<!-- ========== PARA QUEM ========== -->
+<section id="quem"><div class="wrap">
+  <p class="kicker">Para quem</p>
+  <h2>É para você se…</h2>
+  <div class="publicos">
+    <article class="pub"><img class="quem-img" src="assets/quem-loja.jpg" alt="Dono de loja no balcão olha um tablet com três grupos de pontos coloridos" loading="lazy" width="760" height="507">
+      <h3>Você controla pedidos numa planilha</h3>
+      <p>Feito, andando, atrasado. A planilha funciona, mas ninguém gosta de olhar. Você quer ver tudo de uma vez, sem arriscar os números.</p>
+      <p class="usa">Usa: <b>o painel de teste</b></p></article>
+    <article class="pub"><img class="quem-img" src="assets/quem-equipe.jpg" alt="Coordenadora diante de uma tela grande com três esferas coloridas" loading="lazy" width="760" height="507">
+      <h3>Você coordena tarefas ou uma fila</h3>
+      <p>Chamados, entregas, atendimentos. Você quer mostrar o andamento para a equipe numa tela que dê vontade de acompanhar.</p>
+      <p class="usa">Usa: <b>os pedidos 1 e 2</b></p></article>
+    <article class="pub"><img class="quem-img" src="assets/quem-criador.jpg" alt="Homem diante do notebook, surpreso com uma esfera 3D na tela" loading="lazy" width="760" height="507">
+      <h3>Você cria coisas com IA</h3>
+      <p>Um sistema, um jogo, um simulador. Ele já funciona, mas ainda está feio, e cada mudança na tela quebra outra coisa.</p>
+      <p class="usa">Usa: <b>os três pedidos</b></p></article>
+  </div>
+</div></section>
+
+<!-- ========== DE ONDE VEM ========== -->
+<section id="base"><div class="wrap">
+  <p class="kicker">De onde vem</p>
+  <h2>A ideia veio de um jogo espacial do Wes Roth</h2>
+  <p class="sub">O Wes Roth faz vídeos sobre IA. Num deles, ele pediu ao GPT-6.3 Astra, um modelo de IA da OpenAI, que refizesse o visual de um jogo de mineração no espaço. As regras do jogo já estavam prontas. É isto que ele conta:</p>
+  <div class="numeros">
+    <div class="numero"><b>De manhã</b><span>o jogo era um mapa 2D, com ícones pequenos e linhas de texto.</span></div>
+    <div class="numero"><b>30 min</b><span>foi mais ou menos o tempo até o jogo aparecer em 3D, com planeta e batalha.</span></div>
+    <div class="numero"><b>10 a 15 min</b><span>levou a cena em que um portal se abre e sai uma nave que carrega drones.</span></div>
+    <div class="numero"><b>100 mil</b><span>drones apareceram na tela, no navegador dele.</span></div>
+  </div>
+  <p class="analogia"><b>O que ele mesmo avisa:</b> o jogo não saiu do zero, porque o motor e parte das artes já existiam. Os 100 mil drones não são controlados um a um. E ele chama o resultado de protótipo.</p>
+  <p class="sub">Assista ao teste original: <a href="https://www.youtube.com/watch?v=KuKJjWeTKxw" target="_blank" rel="noopener">vídeo do Wes Roth no YouTube</a> (em inglês). Nós não usamos o código nem as imagens dele. O kit foi escrito pelo INEMA para testar a mesma ordem de trabalho com pedidos de uma loja.</p>
+</div></section>
+
+<!-- ========== COMO FUNCIONA ========== -->
+<section id="passos"><div class="wrap">
+  <figure class="largo topo-sec"><img src="assets/banner-grade.jpg" alt="Motor primeiro: regras prontas, teste que prova, mapa 2D, visual 3D, sua planilha e três pedidos" loading="lazy" width="1400" height="788"></figure>
+  <hr class="risco">
+  <p class="kicker">Como funciona</p>
+  <h2>O painel de teste, em 3 passos</h2>
+  <p class="sub">Abra o painel e veja a separação funcionando antes de fazer o seu.</p>
+  <div class="passos">
+    <article class="passo">
+      <header><span class="n">1</span><h3>O motor lê os pedidos e faz as contas</h3></header>
+      <div class="quem"><span class="tag">Você</span><p>Abre o painel. Ele já começa com 10 mil pedidos inventados. Se quiser, clique em "Abrir minha planilha".</p></div>
+      <div class="quem"><span class="tag prog">O programa</span><p>Conta quantos estão feitos, andando e atrasados. Linha com status desconhecido não some: ele avisa que ficou de fora e mostra o número dela.</p></div>
+      <p class="porque"><span>Por quê</span>As contas ficam prontas antes de existir qualquer desenho.</p>
+    </article>
+    <article class="passo">
+      <header><span class="n">2</span><h3>O visual lê o motor e desenha</h3></header>
+      <div class="quem"><span class="tag prog">O programa</span><p>Cada pedido vira um ponto em volta da esfera do seu status: verde para feito, amarelo para andando, vermelho para atrasado.</p></div>
+      <p class="porque"><span>Por quê</span>O visual só lê os números prontos. Ele não faz conta nenhuma.</p>
+    </article>
+    <article class="passo">
+      <header><span class="n">3</span><h3>Você troca o visual e confere os números</h3></header>
+      <div class="quem"><span class="tag">Você</span><p>Clica em "Mapa 2D" e depois em "Visual 3D". Olhe os totais embaixo: são os mesmos.</p></div>
+      <p class="porque"><span>Por quê</span>Se o número mudasse junto com o desenho, o visual estaria mexendo onde não devia.</p>
+    </article>
+  </div>
+  <div class="cta" style="margin-top:26px"><a class="btn" href="../kit/">Abrir o painel de teste</a></div>
+</div></section>
+
+<!-- ========== OS 3 PEDIDOS ========== -->
+<section id="pedidos"><div class="wrap">
+  <p class="kicker">Os 3 pedidos</p>
+  <h2>Para fazer o seu, peça nesta ordem</h2>
+  <p class="sub">Um de cada vez: só passe ao próximo quando o anterior terminar. Em <a href="#comecar">Na prática</a> há um texto único que conduz os três por você.</p>
+  <div class="jeitos-l">
+
+    <article class="jeito-l">
+      <div class="scan" data-cena="motor">
+        <div class="ctl"><span class="exemplo" style="margin-left:0">exemplo</span><button type="button" data-btn>Pausar</button></div>
+        <canvas role="img" aria-label="Animação: doze pedidos entram um a um e são contados como feitos, andando ou atrasados; uma linha com status desconhecido é separada e avisada"></canvas>
+      </div>
+      <div class="jl-txt">
+        <p class="num">Pedido 1</p>
+        <h3>O motor, sem visual</h3>
+        <p class="bom">Para as contas estarem certas antes de existir tela.</p>
+        <p>Você diz as regras do seu caso: quais são os status, que nenhum pedido pode sumir, que a mesma entrada dá sempre o mesmo resultado. A IA cria só o motor e um teste que prova cada regra.</p>
+        <p class="analogia"><b>Como no dia a dia:</b> conferir a receita com uma colher, antes de pensar no prato.</p>
+        <ul class="chips"><li>sem tela nenhuma</li><li>um teste por regra</li><li>para quando o teste passa</li></ul>
+      </div>
+    </article>
+
+    <article class="jeito-l">
+      <div class="scan" data-cena="visual">
+        <div class="ctl"><span class="exemplo" style="margin-left:0">exemplo</span><button type="button" data-btn>Pausar</button></div>
+        <canvas role="img" aria-label="Animação: os mesmos pontos passam de mapa 2D para visual 3D e os totais embaixo não mudam"></canvas>
+      </div>
+      <div class="jl-txt">
+        <p class="num">Pedido 2</p>
+        <h3>O visual, sem tocar no motor</h3>
+        <p class="bom">Para a tela ficar bonita sem risco para os números.</p>
+        <p>O pedido diz com todas as letras que o motor está pronto e não pode ser alterado. A IA cria o 3D e um mapa simples dos mesmos dados, e compara o motor antes e depois da troca.</p>
+        <p class="analogia"><b>Como no dia a dia:</b> o pintor recebe a chave do salão, não a da cozinha.</p>
+        <ul class="chips"><li>o visual só lê</li><li>dois desenhos, um motor</li><li>o teste roda de novo</li></ul>
+      </div>
+    </article>
+
+    <article class="jeito-l">
+      <div class="scan" data-cena="melhoria">
+        <div class="ctl"><span class="exemplo" style="margin-left:0">exemplo</span><button type="button" data-btn>Pausar</button></div>
+        <canvas role="img" aria-label="Animação: rodadas de melhoria; uma rodada que piora é desfeita e o trabalho para depois de três rodadas sem melhora"></canvas>
+      </div>
+      <div class="jl-txt">
+        <p class="num">Pedido 3</p>
+        <h3>A melhoria longa, com limite</h3>
+        <p class="bom">Para a IA trabalhar sozinha por um tempo e saber parar.</p>
+        <p>A cada rodada, ela olha a tela, aponta o pior defeito, corrige e compara. Se piorou, volta atrás. O teste do motor precisa passar em toda rodada, e tudo fica anotado num diário que você lê depois.</p>
+        <p class="analogia"><b>Como no dia a dia:</b> o pintor que dá uma demão, se afasta, olha e decide se precisa de outra. Com hora para ir embora.</p>
+        <ul class="chips"><li>prazo que você escolhe</li><li>para após 3 rodadas sem melhora</li><li>não publica nada</li></ul>
+      </div>
+    </article>
+  </div>
+
+  <div class="tabela-wrap">
+  <table class="tabela">
+    <thead><tr><th></th><th>1. Motor</th><th>2. Visual</th><th>3. Melhoria</th></tr></thead>
+    <tbody>
+      <tr><th>O que a IA cria</th><td>as regras, as contas e o teste</td><td>a tela em 2D e em 3D</td><td>uma tela melhor a cada rodada</td></tr>
+      <tr><th>Onde ela não mexe</th><td>não cria tela</td><td>no motor</td><td>no motor</td></tr>
+      <tr><th>Quando está pronto</th><td>o teste de cada regra passa</td><td>trocar a tela não muda os números</td><td>acaba o prazo ou ela para de melhorar</td></tr>
+      <tr><th>Precisa fazer?</th><td>sim, é o começo</td><td>sim</td><td>só se quiser caprichar</td></tr>
+    </tbody>
+  </table>
+  </div>
+</div></section>
+
+<!-- ========== QUESTÕES IMPORTANTES ========== -->
+<section id="importantes"><div class="wrap">
+  <p class="kicker">Questões importantes</p>
+  <h2>Duas perguntas antes de confiar</h2>
+
+  <div class="questao">
+  <h3 class="q-tit"><span>1</span>Como eu sei que a IA não mexeu nas contas?</h3>
+  <p class="sub">Você não precisa acreditar nela. O pedido obriga a IA a mostrar duas provas.</p>
+  <div class="duas">
+    <div class="bloco">
+      <h3>O teste das regras</h3>
+      <p>É um programa pequeno que confere cada regra e escreve "ok" ao lado dela. Ele roda de novo depois de cada mudança na tela.</p>
+      <p class="medido">No nosso kit, são 7 conferências. Uma delas procura no motor qualquer palavra de tela e reprova se achar.</p>
+    </div>
+    <div class="bloco">
+      <h3>A impressão digital do motor</h3>
+      <p>O teste acima cobre as contas. Esta prova cobre os pontos: o programa resume a posição de todos num código curto. Se um único ponto mudar, o código muda junto.</p>
+      <p class="medido">No nosso teste, trocamos de 3D para 2D e de volta: o código foi o mesmo.</p>
+    </div>
+  </div>
+  </div>
+
+  <div class="questao">
+  <h3 class="q-tit"><span>2</span>E se eu ainda não tenho nada pronto?</h3>
+  <p class="sub">Comece pelo pedido 1. O visual rápido do jogo do Wes Roth só foi possível porque as regras já existiam.</p>
+  <div class="duas">
+    <div class="bloco">
+      <h3>O que você já tem e serve</h3>
+      <ul class="lista sim">
+        <li><div><strong>Uma planilha com status</strong><span>ela já mostra quais situações existem.</span></div></li>
+        <li><div><strong>As regras que você fala para a equipe</strong><span>"passou de três dias, está atrasado" é uma regra de motor.</span></div></li>
+      </ul>
+    </div>
+    <div class="bloco">
+      <h3>O que só você decide</h3>
+      <ul class="lista">
+        <li><div><strong>O que conta como certo</strong><span>a IA escreve o teste, mas quem diz a regra é você.</span></div></li>
+        <li><div><strong>Se o 3D ajuda</strong><span>para achar um pedido específico, a planilha continua melhor.</span></div></li>
+      </ul>
+    </div>
+  </div>
+  </div>
+</div></section>
+
+<!-- ========== ANTES DE COMEÇAR ========== -->
+<section id="precisa"><div class="wrap">
+  <p class="kicker">Antes de começar</p>
+  <h2>O que você precisa ter, e o que o kit não promete</h2>
+  <div class="duas">
+    <div class="bloco">
+      <h3>Você precisa de</h3>
+      <ul class="lista sim">
+        <li><div><strong>Para o painel de teste: um navegador atual.</strong><span>Se o seu aparelho não desenhar em 3D, o mapa 2D continua funcionando. Testado no Chromium, em Linux, em 12/12/2026.</span></div></li>
+        <li><div><strong>Para usar a sua planilha: uma coluna chamada "status".</strong><span>Ela deve ter as palavras feito, andando ou atrasado. No Excel ou no Google Planilhas, salve como CSV, um formato simples de planilha. O limite é de 100 mil linhas.</span></div></li>
+        <li><div><strong>Para fazer o seu: o Claude Code ou o Codex.</strong><span>O kit é grátis, mas a IA pode exigir plano pago. O preço está na página de cada uma.</span></div></li>
+      </ul>
+    </div>
+    <div class="bloco">
+      <h3>O kit não promete</h3>
+      <ul class="lista">
+        <li><div><strong>Ser o seu sistema de pedidos.</strong><span>Ele mostra quantos há em cada status. Não edita, não salva e não diz qual ponto é qual cliente.</span></div></li>
+        <li><div><strong>A mesma velocidade em todo aparelho.</strong><span>O movimento liso com 100 mil foi na nossa máquina. No celular, comece com mil.</span></div></li>
+        <li><div><strong>O mesmo resultado em toda IA.</strong><span>Os pedidos dão a ordem e as travas. O visual que sai pode variar.</span></div></li>
+      </ul>
+    </div>
+  </div>
+</div></section>
+
+<!-- ========== NA PRÁTICA ========== -->
+<section id="comecar"><div class="wrap"><div class="col">
+  <p class="kicker">Na prática</p>
+  <h2>Para começar o seu, cole este pedido na IA</h2>
+  <ol class="tres">
+    <li><p>No computador, instale o <a href="https://claude.com/product/claude-code" target="_blank" rel="noopener">Claude Code</a> ou o <a href="https://developers.openai.com/codex" target="_blank" rel="noopener">Codex</a>. A página de cada um mostra como. Depois crie uma pasta vazia e abra essa pasta nele.</p></li>
+    <li><p>Cole o pedido. Ele conduz os três pedidos de uma vez: a IA lê o kit, pergunta as suas regras e espera o seu sim em cada parte.</p></li>
+    <li><p>Confira o teste do motor. Só então diga para ela fazer o visual.</p></li>
+  </ol>
+  <div class="pedido">
+    <div class="pedido-barra">
+      <p>O texto é para a IA. Você não precisa entender, só copiar.</p>
+      <button class="btn" id="copiar" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span id="copiarTxt">Copiar o pedido</span></button>
+    </div>
+<pre id="pedidoTxt">Leia o repositório https://github.com/inematds/motor-primeiro (o README, o PLAYBOOK.md e o kit/PEDIDOS.md). Me explique em linguagem simples a ideia de fazer o motor primeiro e o visual depois. Não crie nada antes do meu sim.
+
+Depois me pergunte, uma coisa de cada vez: o que eu quero acompanhar (pedidos, tarefas, fila), quais são os status e quais regras nunca podem quebrar.
+
+Com o meu sim, siga os pedidos do kit/PEDIDOS.md na ordem, com as minhas respostas:
+1) crie só o motor, que lê a minha planilha pela coluna status e avisa as linhas que não entendeu, e um teste para cada regra; não faça nenhuma tela; rode o teste, me mostre a saída e espere o meu sim;
+2) crie o visual em 2D e em 3D, com os totais e um botão para eu abrir a minha planilha, sem alterar o motor; prove que trocar de visual não muda os números e rode o teste de novo;
+3) só se eu pedir, melhore o visual por um prazo que eu escolher e pare quando não melhorar mais.
+
+Não publique nada e não envie os meus dados para nenhum serviço.</pre>
+  </div>
+  <span class="vh" id="aviso" role="status" aria-live="polite"></span>
+  <div class="cartoes3">
+    <div class="bloco"><h3>Quer só ver, sem instalar?</h3><p class="mut"><a href="../kit/">Abra o painel de teste</a> e troque entre o mapa 2D e o visual 3D. Ele traz uma planilha de exemplo para baixar.</p></div>
+    <div class="bloco"><h3>Onde baixar?</h3><p class="mut">Não há instalador: são poucos arquivos, que abrem no navegador. Eles estão no repositório <a href="https://github.com/inematds/motor-primeiro" target="_blank" rel="noopener">github.com/inematds/motor-primeiro</a>. Os três textos completos estão em <a href="https://github.com/inematds/motor-primeiro/blob/main/kit/PEDIDOS.md" target="_blank" rel="noopener">Três pedidos</a>.</p></div>
+    <div class="bloco"><h3>É técnico?</h3><p class="mut">Os comandos e os testes estão no <a href="https://github.com/inematds/motor-primeiro#instala%C3%A7%C3%A3o-t%C3%A9cnica" target="_blank" rel="noopener">README</a>. Para montar da pasta vazia, siga o <a href="https://github.com/inematds/motor-primeiro/blob/main/PLAYBOOK.md" target="_blank" rel="noopener">Construir do zero (playbook)</a>.</p></div>
+  </div>
+</div></div></section>
+
+<!-- ========== VÍDEO ========== -->
+<!-- VIDEO: tirar o "hidden" e pôr o link "Vídeo" no menu quando o embed entrar -->
+<section id="video" hidden><div class="wrap">
+  <p class="kicker">Vídeo</p>
+  <h2>Prefere assistir?</h2>
+  <!-- VIDEO: entra o explicavideo do projeto quando publicado -->
+</div></section>
+
+<!-- ========== MEDIDO ========== -->
+<section id="prova"><div class="wrap">
+  <p class="kicker">Medido</p>
+  <h2>O que medimos no nosso kit</h2>
+  <div class="numeros">
+    <div class="numero"><b>100 mil</b><span>pontos na tela a 60 quadros por segundo, em 3D. É a velocidade de um vídeo bem fluido.</span></div>
+    <div class="numero"><b>3 milésimos</b><span>de segundo para o motor atualizar os 100 mil pontos uma vez (3,2). Por isso a tela não trava.</span></div>
+    <div class="numero"><b>7 de 7</b><span>conferências do teste passando, da contagem à planilha sem a coluna status.</span></div>
+    <div class="numero"><b>0 mudança</b><span>no motor ao trocar de 3D para 2D e de volta: a impressão digital foi a mesma.</span></div>
+  </div>
+  <p class="sub" style="font-size:.93rem">Medido em 12/12/2026 na nossa máquina, um computador com chip NVIDIA GB10, no navegador Chromium. Na sua, pode ser diferente. Os testes estão no <a href="https://github.com/inematds/motor-primeiro/tree/main/kit" target="_blank" rel="noopener">repositório do kit</a>.</p>
+</div></section>
+
+<!-- ========== PERGUNTAS ========== -->
+<section id="perguntas"><div class="wrap"><div class="col">
+  <p class="kicker">Perguntas</p>
+  <h2>Perguntas antes de começar</h2>
+  <div class="faq">
+    <details><summary>Preciso programar?</summary><p>Para ver o painel, não. Para fazer o seu, a IA escreve o programa, e você responde quais são as regras e confere se o teste passou.</p></details>
+    <details><summary>Preciso usar o GPT-6.3 Astra?</summary><p>Não. Ele é o modelo do teste do Wes Roth. Os pedidos são textos comuns, que você cola no Claude Code ou no Codex.</p></details>
+    <details><summary>Minha planilha vai para a internet?</summary><p>No painel de teste, não: ela é lida dentro do seu navegador. Quando você usa uma IA para fazer o seu, vale a regra de privacidade dessa IA. Na dúvida, teste com dados inventados.</p></details>
+    <details><summary>O painel recusou linhas da minha planilha. Por quê?</summary><p>O status dessas linhas não é feito, andando nem atrasado. O aviso mostra o número de cada linha.</p></details>
+    <details><summary>Serve para outra coisa além de pedidos?</summary><p>Sim. A ordem vale para tudo que tem regra e tela: uma fila, um jogo, um simulador de preços. O painel de teste é que foi feito para os três status.</p></details>
+  </div>
+</div></div></section>
+
+<!-- ========== FECHO ========== -->
+<section class="fecho"><div class="wrap">
+  <h2>Qual projeto seu já funciona, mas ainda está feio?</h2>
+  <p>O kit Motor primeiro e os três pedidos estão grátis no <a href="https://inema.club" target="_blank" rel="noopener">inema.club</a>, direto na internet.</p>
+  <div class="cta"><a class="btn" href="#comecar">Copiar o pedido e começar</a></div>
+  <p class="tresv"><a href="../kit/">Painel de teste</a><a href="https://github.com/inematds/motor-primeiro/blob/main/PLAYBOOK.md" target="_blank" rel="noopener">Construir do zero (playbook)</a><a href="https://github.com/inematds/motor-primeiro" target="_blank" rel="noopener">O kit no GitHub</a></p>
+</div></section>
+
+</main>
+
+<footer><div class="wrap">
+  <nav aria-label="Rodapé">
+    <span>Motor primeiro · kit do INEMA</span>
+    <a class="inema" href="https://inema.club" target="_blank" rel="noopener">INEMA.CLUB</a>
+    <a href="https://github.com/inematds/motor-primeiro" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+  <button class="tema" id="tema" type="button">Tema claro</button>
+</div></footer>
+
+<script>
+var T={temaClaro:'Tema claro',temaEscuro:'Tema escuro',copiado:'Copiado',avisoCopiado:'Pedido copiado.',selecione:'Selecione o texto e copie',pausar:'Pausar',repetir:'Repetir',st:['Feito','Andando','Atrasado'],linha:'linha',errado:'sumiu ?',fora:'Linha 14 ficou fora da conta',fora2:'status desconhecido: você é avisado',nenhum:'Nenhuma linha sumiu',soma:function(n,a){return n+' contadas + '+a+' avisada = '+(n+a)+' linhas';},v2:'Mapa 2D',v3:'Visual 3D',iguais:'A tela muda. Os números são os mesmos.',rod:'Nota do visual em cada rodada',melhor:'Melhorou: fica',pior:'Piorou: desfaz e volta',igual:'Sem melhora',parou:'3 rodadas sem melhora: parou',mot:'teste do motor: ✓ passou'};
+(function(){
+  var K='motor-primeiro-theme', b=document.body, t=document.getElementById('tema');
+  function rot(){ t.textContent = b.classList.contains('light') ? T.temaEscuro : T.temaClaro; }
+  try{ if(localStorage.getItem(K)==='light') b.classList.add('light'); }catch(e){}
+  rot();
+  t.addEventListener('click',function(){
+    var l=b.classList.toggle('light'); rot();
+    try{ localStorage.setItem(K, l?'light':'dark'); }catch(e){}
+  });
+
+  var bt=document.getElementById('copiar'), lb=document.getElementById('copiarTxt'),
+      tx=document.getElementById('pedidoTxt'), av=document.getElementById('aviso'), orig=lb.textContent, timer;
+  function ok(){ lb.textContent=T.copiado; av.textContent=T.avisoCopiado; clearTimeout(timer);
+    timer=setTimeout(function(){ lb.textContent=orig; av.textContent=''; },2500); }
+  function falhou(){ lb.textContent=T.selecione; var r=document.createRange(); r.selectNodeContents(tx);
+    var s=window.getSelection(); s.removeAllRanges(); s.addRange(r); }
+  function direto(){
+    var a=document.createElement('textarea'); a.value=tx.textContent; a.setAttribute('readonly','');
+    a.style.position='fixed'; a.style.opacity='0'; document.body.appendChild(a); a.select();
+    var feito=false; try{ feito=document.execCommand('copy'); }catch(e){}
+    document.body.removeChild(a); return feito;
+  }
+  bt.addEventListener('click',function(){
+    if(direto()){ ok(); return; }
+    var resolvido=false;
+    function fim(f){ return function(){ if(!resolvido){ resolvido=true; f(); } }; }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      try{ navigator.clipboard.writeText(tx.textContent).then(fim(ok), fim(falhou)); }catch(e){ fim(falhou)(); }
+      setTimeout(fim(falhou),1500);
+    }else{ falhou(); }
+  });
+})();
+</script>
+<script>
+/* Três animações próprias, um único loop rAF, pausado fora da tela; movimento reduzido = estado final parado. */
+(function(){
+  var reduz=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var W=372,H=300;
+  function cor(n){ return getComputedStyle(document.body).getPropertyValue(n).trim(); }
+  function cores(){ var l=document.body.classList.contains('light');
+    return {txt:cor('--txt'),mut:cor('--mut'),card:cor('--card'),line:cor('--line'),g:l?['#0E6B55','#a16207','#A83426']:['#73d9bf','#FACC15','#ff6b5e']}; }
+  function txt(c,s,x,y,f,k,a){ c.font=f; c.fillStyle=k; c.textAlign=a||'left'; c.fillText(s,x,y); }
+  function cx(c,x,y,w,h,k,b){ c.beginPath(); c.roundRect(x,y,w,h,9); c.fillStyle=k; c.fill(); c.strokeStyle=b; c.lineWidth=1.2; c.stroke(); }
+  function suave(x){ x=Math.max(0,Math.min(1,x)); return x*x*(3-2*x); }
+  var SO='Sora,system-ui,sans-serif';
+
+  /* 1. Motor: as 12 linhas da planilha de exemplo + 1 com status errado */
+  var LIN=[0,0,1,2,0,1,0,2,0,0,1,0,-1];
+  function motor(c,t,k){
+    var P=560, n=Math.min(LIN.length,Math.floor(t/P)), cont=[0,0,0], i;
+    for(i=0;i<n;i++) if(LIN[i]>=0) cont[LIN[i]]++;
+    for(i=0;i<3;i++){ var x=i*126; cx(c,x+1,150,118,72,k.card,k.g[i]); txt(c,T.st[i],x+60,172,'600 13px '+SO,k.txt,'center'); txt(c,String(cont[i]),x+60,208,'800 28px '+SO,k.g[i],'center'); }
+    if(n<LIN.length){ var f=(t%P)/P, g=LIN[n], ax=186, bx=g<0?186:g*126+60, e=suave((f-.35)/.65);
+      var px=ax+(bx-ax)*e, py=40+(g<0?60:92)*e; c.globalAlpha=1-Math.max(0,(f-.85)/.15)*(g<0?0:1);
+      cx(c,px-66,py-17,132,34,k.card,g<0?k.mut:k.g[g]); txt(c,T.linha+' '+(n+2)+' · '+(g<0?T.errado:T.st[g]),px,py+4,'600 12px '+SO,k.txt,'center'); c.globalAlpha=1; }
+    else { cx(c,20,26,332,60,k.card,k.mut); txt(c,T.fora,186,52,'600 13px '+SO,k.txt,'center'); txt(c,T.fora2,186,72,'500 12px '+SO,k.mut,'center'); }
+    var ok=n>=LIN.length;
+    txt(c,(ok?'✓ ':'… ')+T.nenhum,4,256,'600 13px '+SO,ok?k.g[0]:k.mut);
+    txt(c,T.soma(cont[0]+cont[1]+cont[2],ok?1:0),4,280,'500 12.5px '+SO,k.mut);
+  }
+
+  /* 2. Visual: os mesmos 300 pontos vistos de cima (2D) e de lado (3D) */
+  var PT=[],s=7,Q=[182,83,35]; function r(){ s=(s*16807)%2147483647; return s/2147483647; }
+  Q.forEach(function(q,g){ for(var i=0;i<q;i++) PT.push([g,r()*6.283,26+26*Math.sqrt(r()),(r()-.5)*22]); });
+  function visual(c,t,k){
+    var f=t%9000, m=f<3200?0:f<4400?suave((f-3200)/1200):f<7800?1:1-suave((f-7800)/1200), inc=m*1.05, CX=[-118,0,118];
+    function pr(x,y,z){ var y2=z*Math.cos(inc)-y*Math.sin(inc), d=z*Math.sin(inc)+y*Math.cos(inc), q=1+d/420*m; return [186+x*q,112+y2*q,d,q]; }
+    function bola(g){ if(m<.05) return; var o=pr(CX[g],0,0); c.globalAlpha=m; var gr=c.createRadialGradient(o[0]-6,o[1]-7,2,o[0],o[1],17); gr.addColorStop(0,'#fff'); gr.addColorStop(.35,k.g[g]); gr.addColorStop(1,'#14141b'); c.fillStyle=gr; c.beginPath(); c.arc(o[0],o[1],17,0,7); c.fill(); c.globalAlpha=1; }
+    function pts(frente){ PT.forEach(function(p){ var a=p[1]+t*.00035*(p[0]===2?2:1), o=pr(CX[p[0]]+Math.cos(a)*p[2],p[3]*m,Math.sin(a)*p[2]); if((o[2]>0)!==frente) return; c.fillStyle=k.g[p[0]]; c.globalAlpha=m?.55+.45*(o[2]>0?1:.4):1; var z=2.4*o[3]; c.fillRect(o[0]-z/2,o[1]-z/2,z,z); }); c.globalAlpha=1; }
+    pts(false); [0,1,2].forEach(bola); pts(true);
+    txt(c,m<.5?T.v2:T.v3,186,20,'800 15px '+SO,k.txt,'center');
+    for(var i=0;i<3;i++){ cx(c,i*126+1,208,118,56,k.card,k.line); txt(c,T.st[i],i*126+60,227,'600 12.5px '+SO,k.txt,'center'); txt(c,String(Q[i]),i*126+60,253,'800 21px '+SO,k.g[i],'center'); }
+    txt(c,T.iguais,186,288,'600 12.5px '+SO,k.mut,'center');
+  }
+
+  /* 3. Melhoria: 8 rodadas; a 4ª piora e volta; depois 3 sem melhora = para */
+  var R=[[3,1],[5,1],[7,1],[5,0],[8,1],[8,0],[7,0],[8,0]];
+  function melhoria(c,t,k){
+    var P=900, n=Math.floor(t/P), i;
+    c.strokeStyle=k.line; c.beginPath(); c.moveTo(0,196.5); c.lineTo(W,196.5); c.stroke();
+    for(i=0;i<R.length&&i<=n;i++){ var e=suave((t-i*P)/500), h=R[i][0]*17*e, x=i*46+4, bom=R[i][1], pi=R[i][0]<(i?R[i-1][0]:0)||(i===6);
+      c.globalAlpha=bom?1:.45; cx(c,x,196-h,36,h,bom?k.g[0]:pi?k.g[2]:k.mut,'transparent'); c.globalAlpha=1;
+      txt(c,String(i+1),x+18,214,'600 12.5px '+SO,k.txt,'center');
+      if(e>=1) txt(c,bom?'↑':pi?'↩':'=',x+18,196-h-8,'800 15px '+SO,k.txt,'center'); }
+    txt(c,T.rod,4,18,'600 13px '+SO,k.mut);
+    var u=Math.min(n,R.length-1), fim=n>=R.length, ms=fim?T.parou:R[u][1]?T.melhor:(u===3||u===6)?T.pior:T.igual;
+    cx(c,1,232,W-2,56,k.card,fim?k.g[1]:k.line); txt(c,ms,186,256,'700 13.5px '+SO,k.txt,'center'); txt(c,T.mot,186,276,'500 12px '+SO,k.mut,'center');
+  }
+
+  var F={motor:[motor,560*13+3200],visual:[visual,9000],melhoria:[melhoria,900*8+3400]};
+  var cenas=[].slice.call(document.querySelectorAll('[data-cena]')).map(function(el){
+    var d=F[el.getAttribute('data-cena')], cv=el.querySelector('canvas'), btn=el.querySelector('[data-btn]'), q=Math.min(2,window.devicePixelRatio||1);
+    cv.width=W*q; cv.height=H*q; var c=cv.getContext('2d'); c.scale(q,q);
+    var o={el:el,btn:btn,t:0,vis:false,play:!reduz,total:d[1],f:function(){ c.clearRect(0,0,W,H); d[0](c,Math.min(o.t,d[1]-1),cores()); }};
+    if(reduz){ o.t=el.getAttribute('data-cena')==='visual'?6000:d[1]-1; btn.textContent=T.repetir; }
+    btn.onclick=function(){ if(reduz&&!o.play) o.t=0; o.play=!o.play; btn.textContent=o.play?T.pausar:T.repetir; kick(); };
+    o.f(); return o;
+  });
+  var io='IntersectionObserver' in window?new IntersectionObserver(function(es){es.forEach(function(e){cenas.forEach(function(o){if(o.el===e.target)o.vis=e.isIntersecting;});});kick();},{threshold:.2}):null;
+  cenas.forEach(function(o){ if(io) io.observe(o.el); else o.vis=true; });
+  document.getElementById('tema').addEventListener('click',function(){ cenas.forEach(function(o){o.f();}); });
+  if(document.fonts&&document.fonts.ready) document.fonts.ready.then(function(){ cenas.forEach(function(o){o.f();}); });
+  var rodando=false,ult=0;
+  function kick(){ if(!rodando&&cenas.some(function(o){return o.vis&&o.play;})){ rodando=true; ult=performance.now(); requestAnimationFrame(loop); } }
+  function loop(now){ var dt=Math.min(64,Math.max(0,now-ult)); ult=now; var algum=false;
+    cenas.forEach(function(o){ if(!o.vis||!o.play) return; algum=true; o.t+=dt;
+      if(o.t>=o.total){ if(reduz){ o.t=o.total-1; o.play=false; o.btn.textContent=T.repetir; } else o.t=0; }
+      o.f(); });
+    if(algum) requestAnimationFrame(loop); else rodando=false; }
+  kick();
+})();
+</script>
+</body>
+</html>
