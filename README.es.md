@@ -51,6 +51,23 @@ El código de este kit es de INEMA. No usamos código ni imágenes de su juego.
 - No garantiza la misma velocidad en todos los dispositivos. Las mediciones de abajo corresponden a nuestra máquina.
 - Solo acepta los estados `feito` (hecho), `andando` (en curso) y `atrasado`. Si una fila tiene otro valor, queda fuera de las cuentas y el aviso indica su número.
 
+## Qué incluye el kit
+
+Este kit te ayuda a ver tus pedidos o tareas en un panel en 2D y 3D y a crear el tuyo con la IA, con las cuentas separadas de la pantalla y comprobadas por una prueba. Para eso, recibes lo siguiente:
+
+**Las piezas principales**
+
+- **[Panel de prueba](kit/index.html)**: muestra cada pedido como un punto de color, con los totales de hechos, en curso y atrasados, y te deja pausar el movimiento.
+- **[Mapa 2D y visual 3D](kit/visual.js)**: dibuja los mismos pedidos de dos maneras; cambias con un clic y los totales siguen iguales.
+- **[Motor de las cuentas](kit/motor.js)**: lee la columna status de la planilla, cuenta los pedidos y separa el número de las filas que no entendió.
+- **[Tres pedidos listos para la IA (en portugués)](kit/PEDIDOS.md)**: te dicen qué pedir, en orden: primero el motor, después el visual y, si quieres, una mejora con plazo.
+
+**Qué más incluye**
+
+- **[Prueba del motor](kit/teste.js)**: hace 7 comprobaciones de las reglas del motor y mide su velocidad; necesita Node.js, un programa gratuito.
+- **[Planilla de ejemplo](kit/exemplo.csv)**: trae 12 pedidos inventados para que pruebes el panel y veas cómo armar tu planilla.
+- **[Playbook, el paso a paso](PLAYBOOK.es.md)**: te enseña a ir de la carpeta vacía al panel listo, con una comprobación por paso y qué hacer cuando algo sale mal.
+
 ---
 
 ## Instalación técnica

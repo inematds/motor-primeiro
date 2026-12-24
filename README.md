@@ -49,6 +49,23 @@ O código deste kit é do INEMA. Não usamos código nem imagens do jogo dele.
 - Não promete a mesma velocidade em todo aparelho. As medidas abaixo são da nossa máquina.
 - Só aceita os status `feito`, `andando` e `atrasado`. Linha com outro valor fica fora da conta e é avisada pelo número.
 
+## O que vem no kit
+
+Este kit serve para você ver seus pedidos ou tarefas num painel em 2D e 3D e fazer o seu com a IA, com as contas separadas da tela e conferidas por um teste. Para isso, você recebe:
+
+**As peças principais**
+
+- **[Painel de teste](kit/index.html)**: mostra cada pedido como um ponto colorido, com os totais de feitos, andando e atrasados, e deixa pausar o movimento.
+- **[Mapa 2D e visual 3D](kit/visual.js)**: desenha os mesmos pedidos de dois jeitos; você troca com um clique e os totais continuam iguais.
+- **[Motor das contas](kit/motor.js)**: lê a coluna status da planilha, conta os pedidos e separa o número das linhas que não entendeu.
+- **[Três pedidos prontos para a IA](kit/PEDIDOS.md)**: dizem o que pedir, em ordem: primeiro o motor, depois o visual e, se quiser, uma melhoria com prazo.
+
+**O que vem junto**
+
+- **[Teste do motor](kit/teste.js)**: faz 7 conferências das regras do motor e mede a velocidade dele; precisa do Node.js, um programa grátis.
+- **[Planilha de exemplo](kit/exemplo.csv)**: traz 12 pedidos inventados para você testar o painel e ver como montar a sua planilha.
+- **[Playbook, o passo a passo](PLAYBOOK.md)**: ensina a ir da pasta vazia ao painel pronto, com uma conferência por passo e o que fazer quando der errado.
+
 ---
 
 ## Instalação técnica

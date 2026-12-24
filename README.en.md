@@ -51,6 +51,23 @@ INEMA wrote the code for this kit. We didn’t use any code or images from his g
 - It doesn’t promise the same speed on every device. The measurements below come from our machine.
 - It only accepts `feito` (done), `andando` (in progress), and `atrasado` (late). If a row has any other value, the kit leaves that row out of the count and reports its row number.
 
+## What’s in the kit
+
+This kit helps you see your orders or tasks on a dashboard in 2D and 3D and build your own with AI, with the math kept separate from the screen and checked by a test. Here’s what you get:
+
+**The main pieces**
+
+- **[Test dashboard](kit/index.html)**: shows each order as a colored dot, with the totals for done, in progress, and late, and lets you pause the motion.
+- **[2D map and 3D visuals](kit/visual.js)**: draw the same orders in two ways; you switch with one click and the totals stay the same.
+- **[Math engine](kit/motor.js)**: reads the status column in the spreadsheet, counts the orders, and lists the row numbers it didn't understand.
+- **[Three ready-to-use prompts (in Portuguese)](kit/PEDIDOS.md)**: tell you what to write to the AI, in order: first the engine, then the visuals and, if you want, an improvement with a deadline.
+
+**What else is included**
+
+- **[Engine test](kit/teste.js)**: runs 7 checks on the engine's rules and measures its speed; it needs Node.js, a free program.
+- **[Sample spreadsheet](kit/exemplo.csv)**: comes with 12 made-up orders so you can test the dashboard and see how to set up your own spreadsheet.
+- **[Playbook, the step-by-step guide](PLAYBOOK.en.md)**: teaches you how to go from an empty folder to a finished dashboard, with one check per step and what to do when something goes wrong.
+
 ---
 
 ## Technical setup
