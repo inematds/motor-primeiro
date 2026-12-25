@@ -51,6 +51,13 @@ INEMA wrote the code for this kit. We didn’t use any code or images from his g
 - It doesn’t promise the same speed on every device. The measurements below come from our machine.
 - It only accepts `feito` (done), `andando` (in progress), and `atrasado` (late). If a row has any other value, the kit leaves that row out of the count and reports its row number.
 
+## How much it costs
+
+The guide, the kit, and the test dashboard are free and open in your browser. To build your own dashboard, you use Claude Code or Codex, which may require a paid plan. Check the official site for pricing. The kit does not call any service that charges per use.
+
+- **🧠 AI:** Claude Code or Codex writes the engine, the test, and the visuals from the ready-to-use prompts. This uses your plan's usage limit.
+- **⚙️ Software, no AI:** The dashboard opens in your browser and reads your spreadsheet right there, without uploading it. The test runs on Node.js, which is free. None of this uses AI.
+
 ## What’s in the kit
 
 This kit helps you see your orders or tasks on a dashboard in 2D and 3D and build your own with AI, with the math kept separate from the screen and checked by a test. Here’s what you get:

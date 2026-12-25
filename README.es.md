@@ -51,6 +51,13 @@ El código de este kit es de INEMA. No usamos código ni imágenes de su juego.
 - No garantiza la misma velocidad en todos los dispositivos. Las mediciones de abajo corresponden a nuestra máquina.
 - Solo acepta los estados `feito` (hecho), `andando` (en curso) y `atrasado`. Si una fila tiene otro valor, queda fuera de las cuentas y el aviso indica su número.
 
+## Cuánto cuesta
+
+La guía, el kit y el panel de prueba son gratis y se abren en el navegador. Para crear tu panel, usas Claude Code o Codex, que pueden requerir un plan de pago: revisa el precio en el sitio oficial. El kit no llama a ningún servicio que cobre por uso.
+
+- **🧠 IA:** Claude Code o Codex escribe el motor, la prueba y el visual a partir de los pedidos listos. Esto gasta el límite de tu plan.
+- **⚙️ Programa, sin IA:** El panel se abre en el navegador y lee tu planilla ahí mismo, sin enviarla. La prueba se ejecuta en Node.js, que es gratis. Nada de esto gasta IA.
+
 ## Qué incluye el kit
 
 Este kit te ayuda a ver tus pedidos o tareas en un panel en 2D y 3D y a crear el tuyo con la IA, con las cuentas separadas de la pantalla y comprobadas por una prueba. Para eso, recibes lo siguiente:
